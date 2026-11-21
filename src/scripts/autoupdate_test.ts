@@ -91,6 +91,27 @@ Deno.test("applyVersionUpdate - records previous release", () => {
   )
 })
 
+Deno.test("applyVersionUpdate - omits released_at when manifest has no last_updated", () => {
+  const manifest: ModManifest = {
+    schema_version: "1.0",
+    id: "test_mod",
+    display_name: "Test Mod",
+    short_description: "A test mod",
+    author: ["Test Author"],
+    license: "MIT",
+    version: "1.0.0",
+    source: {
+      type: "github_archive",
+      url: "https://github.com/test/test-mod/archive/refs/tags/v1.0.0.zip",
+    },
+  }
+
+  const updated = applyVersionUpdate(manifest, "1.1.0")
+
+  assertEquals("released_at" in updated.previous_releases![0], false)
+  assertExists(stringify(updated, { quoteStyle: '"' }))
+})
+
 Deno.test("applyVersionUpdate - accumulates release history across updates", () => {
   const manifest: ModManifest = {
     schema_version: "1.0",
