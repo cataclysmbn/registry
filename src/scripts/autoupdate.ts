@@ -378,7 +378,7 @@ export const applyVersionUpdate = (
   const previousRelease = {
     version: manifest.version,
     source: { ...manifest.source },
-    released_at: manifest.last_updated,
+    ...(manifest.last_updated && { released_at: manifest.last_updated }),
   }
 
   const updated = { ...manifest }
