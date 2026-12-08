@@ -19,9 +19,9 @@ test("compareModCards sorts by newest update with title fallback", () => {
   ]
 
   assertEquals(
-    cards.toSorted((a, b) => compareModCards(a, b, "updated-desc")).map((item) =>
-      item.dataset.title
-    ),
+    cards
+      .toSorted((a, b) => compareModCards(a, b, "updated-desc"))
+      .map((item) => item.dataset.title),
     ["Alpha", "Beta", "Gamma"],
   )
 })
@@ -40,11 +40,12 @@ test("compareModCards sorts titles both directions", () => {
 
 test("filterCards counts submods for visible mod groups", () => {
   const countEl = { textContent: "" } as HTMLElement
-  filterCards(
-    [card("Parent", "", "3"), card("Standalone")],
-    countEl,
-    { searchTerm: "", selectedCategories: [], onlyLua: false, selectedSort: "updated-desc" },
-  )
+  filterCards([card("Parent", "", "3"), card("Standalone")], countEl, {
+    searchTerm: "",
+    selectedCategories: [],
+    onlyLua: false,
+    selectedSort: "updated-desc",
+  })
 
   assertEquals(countEl.textContent, "4")
 })

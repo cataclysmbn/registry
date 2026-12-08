@@ -20,9 +20,7 @@ export const AutoupdateSection = () => (
             store.enableAutoupdate = !store.enableAutoupdate
           }}
         />
-        <span class="toggle-label">
-          {t`Enable automatic updates from source repository`}
-        </span>
+        <span class="toggle-label">{t`Enable automatic updates from source repository`}</span>
       </div>
       <small>
         {t`When enabled, the registry will periodically check for new commits/releases and update the mod.`}
@@ -77,9 +75,7 @@ export const AutoupdateSection = () => (
         )}
         {store.autoupdateType === "tag" && (
           <div class="form-group">
-            <label htmlFor="autoupdate-tag-regex">
-              {t`Tag Regex (optional)`}
-            </label>
+            <label htmlFor="autoupdate-tag-regex">{t`Tag Regex (optional)`}</label>
             <input
               id="autoupdate-tag-regex"
               type="text"

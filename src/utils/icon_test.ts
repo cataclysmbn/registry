@@ -38,8 +38,7 @@ test("resolveManifestIconUrl - strips archive root directory in extract path", (
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
-      url:
-        "https://github.com/cataclysmroguelikegallery/Cata-Rogall-Modpack/archive/refs/heads/main.zip",
+      url: "https://github.com/cataclysmroguelikegallery/Cata-Rogall-Modpack/archive/refs/heads/main.zip",
       commit_sha: "508d3ebb020e656edc7b01de29118e51061e181b",
       extract_path: "Cata-Rogall-Modpack-main/BN/ER_cosplay",
     },
@@ -106,8 +105,8 @@ test("resolveManifestIconCandidates - returns all well-known extensions", () => 
 
   assertEquals(
     iconUrls,
-    WELL_KNOWN_ICON_EXTENSIONS.map((ext) =>
-      `https://raw.githubusercontent.com/owner/repo/main/icon.${ext}`
+    WELL_KNOWN_ICON_EXTENSIONS.map(
+      (ext) => `https://raw.githubusercontent.com/owner/repo/main/icon.${ext}`,
     ),
   )
 })

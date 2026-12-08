@@ -12,11 +12,7 @@ const locales: Locale[] = ["en", "ko", "ja"]
 
 type Alternate = { lang?: string; url?: string }
 
-const getAlternateUrl = (
-  alternates: unknown,
-  targetLang: Locale,
-  fallback: string,
-): string => {
+const getAlternateUrl = (alternates: unknown, targetLang: Locale, fallback: string): string => {
   if (Array.isArray(alternates)) {
     const match = alternates.find((entry) => {
       const alt = entry as Partial<Alternate>
@@ -91,8 +87,16 @@ const withLangPrefix = (lang: Locale, path: string): string =>
   lang === "en" ? path : `/${lang}${path === "/" ? "" : path}`
 
 export default (
-  { title, description, siteName, siteDescription, children, url, lang = "en", alternates = [] }:
-    Lume.Data,
+  {
+    title,
+    description,
+    siteName,
+    siteDescription,
+    children,
+    url,
+    lang = "en",
+    alternates = [],
+  }: Lume.Data,
   _helpers: Lume.Helpers,
 ) => {
   const locale = (lang as Locale) in ui ? (lang as Locale) : "en"
@@ -107,11 +111,7 @@ export default (
   const path = stripLocalePrefix(safeUrl, locale)
   const languageOptions = locales.map((localeOption) => ({
     locale: localeOption,
-    url: getAlternateUrl(
-      alternates,
-      localeOption,
-      withLangPrefix(localeOption, path),
-    ),
+    url: getAlternateUrl(alternates, localeOption, withLangPrefix(localeOption, path)),
   }))
 
   // Determine page type for search indexing
@@ -163,7 +163,9 @@ export default (
         <head>
           <meta charset="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <title>{title} | {siteName}</title>
+          <title>
+            {title} | {siteName}
+          </title>
           <meta name="description" content={description || siteDescription} />
           {/* Theme color meta tags for browser chrome */}
           <meta name="supported-color-schemes" content="light dark" />
@@ -208,7 +210,9 @@ export default (
         </head>
         <body data-instant-intensity="viewport-all">
           {/* Skip to main content link for accessibility */}
-          <a href="#main-content" class="skip-link">{text.skipToContent}</a>
+          <a href="#main-content" class="skip-link">
+            {text.skipToContent}
+          </a>
           <nav data-pagefind-ignore>
             <ul>
               <li class="logo">
@@ -236,7 +240,9 @@ export default (
                     <pagefind-searchbox />
                   </li>
                   <li class="btn-add-wrapper">
-                    <a href={addModUrl} class="btn-add">{text.nav.addMod}</a>
+                    <a href={addModUrl} class="btn-add">
+                      {text.nav.addMod}
+                    </a>
                   </li>
                   {languageOptions.length > 0 && (
                     <li>
@@ -319,15 +325,11 @@ export default (
             <p>
               <a href="https://github.com/cataclysmbn/registry">BN Mod Registry</a>
               {" · "}
-              <a href="https://github.com/cataclysmbn/Cataclysm-BN">
-                {text.footer.play}
-              </a>
+              <a href="https://github.com/cataclysmbn/Cataclysm-BN">{text.footer.play}</a>
               {" · "}
               <a href="https://discord.gg/XW7XhXuZ89">Discord</a>
             </p>
-            <p>
-              {text.footer.copyright}
-            </p>
+            <p>{text.footer.copyright}</p>
           </footer>
 
           {/* Back to Top Button */}

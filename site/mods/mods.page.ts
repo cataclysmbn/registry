@@ -72,10 +72,7 @@ const findParentMod = (
 }
 
 /** Find submods (children) for this mod */
-const findSubmods = (
-  manifest: ModManifest,
-  allManifests: ModManifest[],
-): ModManifest[] => {
+const findSubmods = (manifest: ModManifest, allManifests: ModManifest[]): ModManifest[] => {
   const modId = manifest.id.toLowerCase()
   return allManifests.filter((m) => m.parent?.toLowerCase() === modId)
 }

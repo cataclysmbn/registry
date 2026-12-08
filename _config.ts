@@ -28,18 +28,22 @@ process.on("beforeExit", () => {
 // Bundle client scripts (must be before metas)
 site.add("app/main.tsx")
 site.add("mods/filter.ts")
-site.use(esbuild({
-  options: {
-    tsconfig: "app/tsconfig.json",
-    minify: true,
-    define: { "process.env.NODE_ENV": '"production"' },
-    plugins: [linguiMacroPlugin()],
-  },
-}))
+site.use(
+  esbuild({
+    options: {
+      tsconfig: "app/tsconfig.json",
+      minify: true,
+      define: { "process.env.NODE_ENV": '"production"' },
+      plugins: [linguiMacroPlugin()],
+    },
+  }),
+)
 
-site.use(pagefind({
-  componentUI: { cssFile: "/pagefind/ui.css", jsFile: "/pagefind/ui.js" },
-}))
+site.use(
+  pagefind({
+    componentUI: { cssFile: "/pagefind/ui.css", jsFile: "/pagefind/ui.js" },
+  }),
+)
 
 // Rename assets linked with a `hash` attribute to `name-<content hash>.ext`
 const fingerprints = new Map<string, Promise<string>>()
@@ -48,25 +52,29 @@ const fingerprint = async (path: string) => {
   const file = [...site.pages, ...site.files].find((file) => file.data.url === path)
   if (!content || !file) throw new Error(`Unable to find the file "${path}"`)
   const hash = createHash("sha1").update(content).digest("hex").slice(0, 10)
-  return file.data.url = path.replace(/(\.\w+)$/, `-${hash}$1`)
+  return (file.data.url = path.replace(/(\.\w+)$/, `-${hash}$1`))
 }
 site.addEventListener("beforeUpdate", () => fingerprints.clear())
-site.use(modifyUrls({
-  fn: (url, page, element) => {
-    if (!element?.hasAttribute("hash")) return url
-    element.removeAttribute("hash")
-    const path = new URL(url, new URL(page.data.url, "file:")).pathname
-    if (!fingerprints.has(path)) fingerprints.set(path, fingerprint(path))
-    return fingerprints.get(path)!
-  },
-}))
+site.use(
+  modifyUrls({
+    fn: (url, page, element) => {
+      if (!element?.hasAttribute("hash")) return url
+      element.removeAttribute("hash")
+      const path = new URL(url, new URL(page.data.url, "file:")).pathname
+      if (!fingerprints.has(path)) fingerprints.set(path, fingerprint(path))
+      return fingerprints.get(path)!
+    },
+  }),
+)
 
 // Core plugins
 site.use(relativeUrls())
-site.use(multilanguage({
-  languages: ["en", "ko", "ja"],
-  defaultLanguage: "en",
-}))
+site.use(
+  multilanguage({
+    languages: ["en", "ko", "ja"],
+    defaultLanguage: "en",
+  }),
+)
 site.use(date())
 site.use(jsxLingui())
 site.use(metas())
@@ -83,10 +91,7 @@ site.add("manifest-generator.css")
 // Global data
 site.data("layout", "base.tsx")
 site.data("siteName", "BN Mod Registry")
-site.data(
-  "siteDescription",
-  "Community mod registry for Cataclysm: Bright Nights",
-)
+site.data("siteDescription", "Community mod registry for Cataclysm: Bright Nights")
 site.data("siteUrl", "https://cataclysmbn.github.io/registry")
 
 export default site

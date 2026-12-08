@@ -19,9 +19,9 @@ export const PLACEHOLDER_ICON = "/assets/mod-placeholder.svg"
 
 export const buildIconFallbackOnError = (fallbackUrls: string[]): string => {
   const urls = [...fallbackUrls, PLACEHOLDER_ICON]
-  return `const urls=${
-    JSON.stringify(urls)
-  };const i=Number(this.dataset.iconFallbackIndex||"0");if(i>=urls.length){this.onerror=null;return;}this.dataset.iconFallbackIndex=String(i+1);this.src=urls[i];`
+  return `const urls=${JSON.stringify(
+    urls,
+  )};const i=Number(this.dataset.iconFallbackIndex||"0");if(i>=urls.length){this.onerror=null;return;}this.dataset.iconFallbackIndex=String(i+1);this.src=urls[i];`
 }
 
 export interface ModCardProps {
@@ -43,21 +43,17 @@ export interface ModCardProps {
 /**
  * Reusable mod card component for displaying mod information in a grid.
  */
-export const ModCard = (
-  {
-    url,
-    title,
-    manifest,
-    showCategories = false,
-    submodCount = 0,
-    usesLua,
-    updatedAt,
-    lang = "en",
-  }:
-    & ModCardProps
-    & { lang?: string },
-) => {
-  const locale = (lang as Locale) in ui ? lang as Locale : "en"
+export const ModCard = ({
+  url,
+  title,
+  manifest,
+  showCategories = false,
+  submodCount = 0,
+  usesLua,
+  updatedAt,
+  lang = "en",
+}: ModCardProps & { lang?: string }) => {
+  const locale = (lang as Locale) in ui ? (lang as Locale) : "en"
   const text = ui[locale]
   const plainTitle = stripColorCodes(title)
   const plainDesc = stripColorCodes(manifest.short_description)
@@ -67,9 +63,10 @@ export const ModCard = (
     ? buildIconFallbackOnError([categoryIconUrl])
     : buildIconFallbackOnError([])
   const categories = manifest.categories?.join(",") ?? ""
-  const displayVersion = manifest.version.startsWith("v") || manifest.version.startsWith("V")
-    ? manifest.version
-    : `v${manifest.version}`
+  const displayVersion =
+    manifest.version.startsWith("v") || manifest.version.startsWith("V")
+      ? manifest.version
+      : `v${manifest.version}`
   const authorText = manifest.author.join(", ")
   const cardUsesLua = usesLua ?? Boolean(manifest.uses_lua)
 
@@ -108,7 +105,8 @@ export const ModCard = (
             {displayVersion} · {authorText}
             {updatedAt && (
               <>
-                {" "}·{" "}
+                {" "}
+                ·{" "}
                 <LastUpdatedTime
                   timestamp={updatedAt}
                   locale={locale}
@@ -117,13 +115,17 @@ export const ModCard = (
               </>
             )}
             {submodCount > 0 && (
-              <span class="badge submod-badge">+{submodCount} {text.submods}</span>
+              <span class="badge submod-badge">
+                +{submodCount} {text.submods}
+              </span>
             )}
           </p>
           {showCategories && manifest.categories && manifest.categories.length > 0 && (
             <div class="mod-categories">
               {manifest.categories.map((category) => (
-                <span class="badge" key={category}>{category}</span>
+                <span class="badge" key={category}>
+                  {category}
+                </span>
               ))}
             </div>
           )}

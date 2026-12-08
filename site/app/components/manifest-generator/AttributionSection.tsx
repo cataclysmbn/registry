@@ -9,7 +9,9 @@ import { store } from "./store.ts"
 import { CommonLicenses } from "./types.ts"
 
 const setAuthor = (index: number, value: string) => {
-  store.author = store.author.map((author, currentIndex) => currentIndex === index ? value : author)
+  store.author = store.author.map((author, currentIndex) =>
+    currentIndex === index ? value : author,
+  )
 }
 
 export const AttributionSection = () => (
@@ -90,9 +92,7 @@ export const AttributionSection = () => (
           store.iconUrl = e.currentTarget.value
         }}
       />
-      <small>
-        {t`URL to icon image (PNG/SVG/WebP/AVIF/JPG/GIF, recommended 160x160)`}
-      </small>
+      <small>{t`URL to icon image (PNG/SVG/WebP/AVIF/JPG/GIF, recommended 160x160)`}</small>
     </div>
   </section>
 )

@@ -9,11 +9,7 @@ type LastUpdatedTimeProps = {
   className?: string
 }
 
-export const LastUpdatedTime = ({
-  timestamp,
-  locale = "en",
-  className,
-}: LastUpdatedTimeProps) => {
+export const LastUpdatedTime = ({ timestamp, locale = "en", className }: LastUpdatedTimeProps) => {
   if (!timestamp) return null
 
   const relative = formatLastUpdatedRelativeDays({ timestamp, locale })

@@ -18,9 +18,7 @@ const submission = computed(() => issueSubmission(store.id, manifestYaml.value))
 /**
  * Output section showing the generated YAML manifest.
  */
-export const ManifestOutput = (
-  { copied, onCopy }: ManifestOutputProps,
-) => {
+export const ManifestOutput = ({ copied, onCopy }: ManifestOutputProps) => {
   return (
     <aside class="manifest-output">
       <div class="output-header">
@@ -28,12 +26,7 @@ export const ManifestOutput = (
         <button type="button" class="button is-secondary" onClick={onCopy}>
           {copied ? t`✓ Copied!` : t`Copy`}
         </button>
-        <a
-          class="button is-primary"
-          href={submission.value.url}
-          target="_blank"
-          rel="noopener"
-        >
+        <a class="button is-primary" href={submission.value.url} target="_blank" rel="noopener">
           {t`Submit`}
         </a>
       </div>

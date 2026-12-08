@@ -76,8 +76,7 @@ const applyModInfo = (
   const parsed = parseGitHubUrl(store.githubUrl)
   if (path && path !== "." && parsed) {
     store.extractPath = `${parsed.repo}-${store.autoupdateBranch}/${path}`
-    store.homepage =
-      `https://github.com/${parsed.owner}/${parsed.repo}/tree/${store.autoupdateBranch}/${path}`
+    store.homepage = `https://github.com/${parsed.owner}/${parsed.repo}/tree/${store.autoupdateBranch}/${path}`
   } else if (parsed) {
     store.extractPath = ""
     store.homepage = `https://github.com/${parsed.owner}/${parsed.repo}`
@@ -138,11 +137,7 @@ const fetchFromGitHub = async () => {
     store.autoupdateBranch = metadata.defaultBranch
     store.homepage = `https://github.com/${parsed.owner}/${parsed.repo}`
     store.commitSha = metadata.commitSha
-    store.sourceUrl = buildArchiveUrl(
-      parsed.owner,
-      parsed.repo,
-      metadata.defaultBranch,
-    )
+    store.sourceUrl = buildArchiveUrl(parsed.owner, parsed.repo, metadata.defaultBranch)
 
     // Discover all mods in the repository
     store.loadingMessage = t`Scanning repository...`

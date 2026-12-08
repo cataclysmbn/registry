@@ -130,10 +130,9 @@ export const discoverMods = async (
         if (!modinfo.id) continue
         mods.push({
           modinfo,
-          path: file.path.replace(/\/modinfo\.json(?:\.json)?$/, "").replace(
-            /^modinfo\.json(?:\.json)?$/,
-            "",
-          ),
+          path: file.path
+            .replace(/\/modinfo\.json(?:\.json)?$/, "")
+            .replace(/^modinfo\.json(?:\.json)?$/, ""),
           modinfoPath: file.path,
         })
       }

@@ -35,10 +35,7 @@ export const parseGitHubArchiveUrl = (archiveUrl: string): GitHubArchiveInfo | n
 
 const encodePath = (path: string): string => path.split("/").map(encodeURIComponent).join("/")
 
-export const buildGitHubRawUrl = (
-  { owner, repo, ref }: GitHubArchiveInfo,
-  path: string,
-): string =>
-  `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(ref)}/${
-    encodePath(path)
-  }`
+export const buildGitHubRawUrl = ({ owner, repo, ref }: GitHubArchiveInfo, path: string): string =>
+  `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(ref)}/${encodePath(
+    path,
+  )}`

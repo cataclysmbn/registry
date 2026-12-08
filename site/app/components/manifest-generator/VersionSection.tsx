@@ -13,8 +13,10 @@ const dependencyRows = (): [string, string][] =>
 const setDependency = (index: number, field: 0 | 1, value: string) => {
   store.dependencies = dependencyRows().map((dependency, currentIndex) =>
     currentIndex === index
-      ? field === 0 ? [value, dependency[1]] : [dependency[0], value]
-      : dependency
+      ? field === 0
+        ? [value, dependency[1]]
+        : [dependency[0], value]
+      : dependency,
   )
 }
 
@@ -58,11 +60,8 @@ export const VersionSection = () => (
               type="button"
               class="btn-remove"
               onClick={() => {
-                store.dependencies = dependencyRows().filter((
-                  _,
-                  currentIndex,
-                ) =>
-                  currentIndex !== index
+                store.dependencies = dependencyRows().filter(
+                  (_, currentIndex) => currentIndex !== index,
                 )
               }}
             >

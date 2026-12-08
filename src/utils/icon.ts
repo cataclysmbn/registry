@@ -33,8 +33,7 @@ export const resolveManifestIconCandidates = (manifest: IconResolutionFields): s
   const pathPrefix = rawPath ? `${rawPath}/` : ""
   const ref = manifest.source.commit_sha ?? parsed.ref
 
-  const iconBase =
-    `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${ref}/${pathPrefix}icon`
+  const iconBase = `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${ref}/${pathPrefix}icon`
 
   return WELL_KNOWN_ICON_EXTENSIONS.map((ext) => `${iconBase}.${ext}`)
 }

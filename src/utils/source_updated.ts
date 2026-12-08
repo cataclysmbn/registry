@@ -15,9 +15,9 @@ export const buildGitHubCommitApiUrl = (manifest: ModManifest): string | undefin
   const archive = parseGitHubArchiveUrl(manifest.source.url)
   if (!archive) return undefined
 
-  return `https://api.github.com/repos/${archive.owner}/${archive.repo}/commits/${
-    encodeURIComponent(manifest.source.commit_sha ?? archive.ref)
-  }`
+  return `https://api.github.com/repos/${archive.owner}/${archive.repo}/commits/${encodeURIComponent(
+    manifest.source.commit_sha ?? archive.ref,
+  )}`
 }
 
 export type SourceUpdatedCache = Map<string, Promise<string | undefined>>
@@ -38,7 +38,7 @@ export const resolveSourceUpdatedAt = (
         token,
         cache: new Map(),
         userAgent: "cata-bn-registry/1.0",
-      })
+      }),
     )
     .then((commit) => commit.commit.committer.date)
     .catch(() => undefined)

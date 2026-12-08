@@ -15,9 +15,10 @@
     "test": "tsx --test 'src/**/*_test.ts' 'site/**/*_test.ts' 'site/**/*_test.tsx'",
     "test:parity": "cargo build --release --quiet && REGISTRY_BIN=target/release/registry tsx --test src/schema/parity_test.ts",
     "check": "pnpm validate && pnpm test",
-    "fetch": "pnpm cli fetch"
+    "fetch": "pnpm cli fetch",
+    "fmt": "oxfmt",
+    "lint": "oxlint"
   },
-  "packageManager": "pnpm@10.33.0",
   "dependencies": {
     "@lingui/core": "6.0.0-next.0",
     "@lingui/swc-plugin": "6.0.0-next.1",
@@ -53,6 +54,9 @@
     "@std/assert": "jsr:^1.0.16",
     "@valibot/to-json-schema": "^1.4.0",
     "esbuild": "^0.28.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "tsx": "^4.23.15"
-  }
+  },
+  "packageManager": "pnpm@10.33.0"
 }

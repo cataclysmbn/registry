@@ -7,13 +7,15 @@ const parseTimestamp = (timestamp: string): Date | undefined => {
 
 const pad = (value: number): string => String(value).padStart(2, "0")
 
-export const formatLastUpdatedRelativeDays = (
-  { timestamp, locale = "en", now = new Date() }: {
-    timestamp: string
-    locale?: string
-    now?: Date
-  },
-): string | undefined => {
+export const formatLastUpdatedRelativeDays = ({
+  timestamp,
+  locale = "en",
+  now = new Date(),
+}: {
+  timestamp: string
+  locale?: string
+  now?: Date
+}): string | undefined => {
   const date = parseTimestamp(timestamp)
   if (!date) return undefined
 
@@ -27,7 +29,7 @@ export const formatLastUpdatedAbsolute = (timestamp: string): string | undefined
   const date = parseTimestamp(timestamp)
   if (!date) return undefined
 
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${
-    pad(date.getUTCHours())
-  }:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(
+    date.getUTCHours(),
+  )}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`
 }

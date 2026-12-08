@@ -19,9 +19,9 @@ test("groupModsByParent renders submods with missing parents as standalone cards
 
   assertEquals(groups.map((group) => group.main.manifest.id).sort(), ["orphan", "parent"])
   assertEquals(
-    groups.find((group) => group.main.manifest.id === "parent")?.submods.map((item) =>
-      item.manifest.id
-    ),
+    groups
+      .find((group) => group.main.manifest.id === "parent")
+      ?.submods.map((item) => item.manifest.id),
     ["child"],
   )
   assertEquals(groups.find((group) => group.main.manifest.id === "orphan")?.submods, [])

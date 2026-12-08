@@ -67,23 +67,27 @@ test(
   },
 )
 
-test("Rust validate --write formats manifests like @std/yaml stringify", { skip: !bin }, async () => {
-  const out = await mkdtemp(join(tmpdir(), "registry_parity_"))
-  try {
-    const names = await manifestNames()
-    for (const name of names) await copyFile(join(manifestDir, name), join(out, name))
-    const { success, stderr } = run("validate", "--write", out)
-    const valid = []
-    for (const name of names) {
-      const original = await readFile(join(manifestDir, name), "utf8")
-      const raw = YAML.parse(original)
-      const isValid = v.safeParse(ModManifest, raw).success
-      if (isValid) valid.push(name)
-      const expected = isValid ? stringifyManifest(raw) : original
-      assertEquals(await readFile(join(out, name), "utf8"), expected, name)
+test(
+  "Rust validate --write formats manifests like @std/yaml stringify",
+  { skip: !bin },
+  async () => {
+    const out = await mkdtemp(join(tmpdir(), "registry_parity_"))
+    try {
+      const names = await manifestNames()
+      for (const name of names) await copyFile(join(manifestDir, name), join(out, name))
+      const { success, stderr } = run("validate", "--write", out)
+      const valid = []
+      for (const name of names) {
+        const original = await readFile(join(manifestDir, name), "utf8")
+        const raw = YAML.parse(original)
+        const isValid = v.safeParse(ModManifest, raw).success
+        if (isValid) valid.push(name)
+        const expected = isValid ? stringifyManifest(raw) : original
+        assertEquals(await readFile(join(out, name), "utf8"), expected, name)
+      }
+      assertEquals(success, valid.length === names.length, stderr)
+    } finally {
+      await rm(out, { recursive: true })
     }
-    assertEquals(success, valid.length === names.length, stderr)
-  } finally {
-    await rm(out, { recursive: true })
-  }
-})
+  },
+)

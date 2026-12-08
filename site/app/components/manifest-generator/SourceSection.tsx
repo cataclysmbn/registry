@@ -49,9 +49,7 @@ export const SourceSection = () => (
       />
     </div>
     <div class="form-group">
-      <label htmlFor="source-extract-path">
-        {t`Extract Path (for modpacks)`}
-      </label>
+      <label htmlFor="source-extract-path">{t`Extract Path (for modpacks)`}</label>
       <input
         id="source-extract-path"
         type="text"

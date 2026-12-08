@@ -41,9 +41,12 @@ const readQuery = () => {
   })
 }
 
-const writeQuery = (
-  { searchTerm, selectedCategories, onlyLua, selectedSort }: typeof state.value,
-) => {
+const writeQuery = ({
+  searchTerm,
+  selectedCategories,
+  onlyLua,
+  selectedSort,
+}: typeof state.value) => {
   const params = new URLSearchParams(location.search)
   params.delete("q")
   params.delete("search")
@@ -121,9 +124,10 @@ export const filterCards = (
     const description = card.dataset.description?.toLowerCase() ?? ""
     const categories = (card.dataset.categories ?? "").split(",").filter(Boolean)
     const usesLua = card.dataset.usesLua === "true"
-    const matchesSearch = !searchTerm || title.includes(searchTerm) ||
-      description.includes(searchTerm)
-    const matchesCategory = selectedCategories.length === 0 ||
+    const matchesSearch =
+      !searchTerm || title.includes(searchTerm) || description.includes(searchTerm)
+    const matchesCategory =
+      selectedCategories.length === 0 ||
       selectedCategories.some((category) => categories.includes(category))
     const visible = matchesSearch && matchesCategory && (!onlyLua || usesLua)
     card.style.display = visible ? "" : "none"
@@ -135,9 +139,7 @@ export const filterCards = (
 
 const init = () => {
   const searchInput = document.getElementById("mod-search") as HTMLInputElement | null
-  const categoryInputs = Array.from(
-    document.querySelectorAll<HTMLInputElement>(".category-filter"),
-  )
+  const categoryInputs = Array.from(document.querySelectorAll<HTMLInputElement>(".category-filter"))
   const luaInput = document.getElementById("lua-filter") as HTMLInputElement | null
   const sortInput = document.getElementById("mod-sort") as HTMLSelectElement | null
   const cards = Array.from(document.querySelectorAll<HTMLElement>(".mod-card"))

@@ -1,0 +1,5 @@
+{
+  "semi": false,
+  "printWidth": 100,
+  "ignorePatterns": ["cli/mod_manifest.schema.json", "registry-index"]
+}

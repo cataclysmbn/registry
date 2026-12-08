@@ -475,7 +475,9 @@
   border: 1px solid var(--color-line);
   cursor: pointer;
   flex: 1;
-  transition: border-color var(--animation-duration), background-color var(--animation-duration);
+  transition:
+    border-color var(--animation-duration),
+    background-color var(--animation-duration);
 }
 
 .radio-option:hover {

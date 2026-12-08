@@ -27,6 +27,5 @@ export const resolveManifestModInfoCandidates = (manifest: ModInfoResolutionFiel
   ]
 }
 
-export const resolveManifestModInfoUrl = (
-  manifest: ModInfoResolutionFields,
-): string | undefined => resolveManifestModInfoCandidates(manifest).at(0)
+export const resolveManifestModInfoUrl = (manifest: ModInfoResolutionFields): string | undefined =>
+  resolveManifestModInfoCandidates(manifest).at(0)

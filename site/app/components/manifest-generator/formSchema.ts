@@ -14,10 +14,7 @@ import { AutoupdateType, ModId, semVerCheck, SourceType } from "../../../../src/
 export const ManifestFormSchema = v.object({
   // Identity - game modinfo ID
   id: ModId,
-  displayName: v.pipe(
-    v.string(),
-    v.nonEmpty("Display name is required"),
-  ),
+  displayName: v.pipe(v.string(), v.nonEmpty("Display name is required")),
   shortDescription: v.pipe(
     v.string(),
     v.nonEmpty("Short description is required"),
@@ -26,35 +23,20 @@ export const ManifestFormSchema = v.object({
   description: v.optional(v.string()),
 
   // Attribution
-  author: v.pipe(
-    v.string(),
-    v.nonEmpty("Author is required"),
-  ),
+  author: v.pipe(v.string(), v.nonEmpty("Author is required")),
   license: v.string(),
-  homepage: v.optional(v.pipe(
-    v.string(),
-    v.url("Must be a valid URL"),
-  )),
+  homepage: v.optional(v.pipe(v.string(), v.url("Must be a valid URL"))),
 
   // Versioning - reuses SemVer validation from manifest.ts
-  version: v.pipe(
-    v.string(),
-    v.nonEmpty("Version is required"),
-    semVerCheck(),
-  ),
+  version: v.pipe(v.string(), v.nonEmpty("Version is required"), semVerCheck()),
   dependencies: v.optional(v.string()),
 
   // Source - reuses SourceType from manifest.ts
   sourceType: SourceType,
-  sourceUrl: v.pipe(
-    v.string(),
-    v.nonEmpty("Source URL is required"),
-    v.url("Must be a valid URL"),
+  sourceUrl: v.pipe(v.string(), v.nonEmpty("Source URL is required"), v.url("Must be a valid URL")),
+  commitSha: v.optional(
+    v.pipe(v.string(), v.regex(/^[a-f0-9]{40}$/, "Must be a valid 40-character git SHA")),
   ),
-  commitSha: v.optional(v.pipe(
-    v.string(),
-    v.regex(/^[a-f0-9]{40}$/, "Must be a valid 40-character git SHA"),
-  )),
   extractPath: v.optional(v.string()),
 
   // Categories & Tags

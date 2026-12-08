@@ -16,21 +16,12 @@ test("issue submission preserves Unicode YAML and query punctuation", () => {
 })
 
 test("issue submission falls back to an empty form for oversized encoded YAML", () => {
-  for (
-    const manifest of [
-      "x".repeat(10000),
-      "한".repeat(10000),
-      "日".repeat(10000),
-    ]
-  ) {
+  for (const manifest of ["x".repeat(10000), "한".repeat(10000), "日".repeat(10000)]) {
     const result = issueSubmission("demo", manifest)
     assert(result.url.length <= 8000)
     assertEquals(result.prefilled, false)
     assertEquals(new URL(result.url).searchParams.get("manifest"), null)
-    assertEquals(
-      new URL(result.url).searchParams.get("template"),
-      "manifest.yml",
-    )
+    assertEquals(new URL(result.url).searchParams.get("template"), "manifest.yml")
   }
 })
 

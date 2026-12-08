@@ -43,7 +43,7 @@ const SWAGGER_UI_CSS = "https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"
 const SWAGGER_UI_JS = "https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"
 
 export default ({ lang: currentLang = "en" }: Lume.Data) => {
-  const lang = (currentLang as Locale) in text ? currentLang as Locale : "en"
+  const lang = (currentLang as Locale) in text ? (currentLang as Locale) : "en"
   const t = text[lang]
 
   const initScript = `
@@ -65,9 +65,7 @@ export default ({ lang: currentLang = "en" }: Lume.Data) => {
   return (
     <>
       <h1>{t.title}</h1>
-      <p>
-        {t.intro}
-      </p>
+      <p>{t.intro}</p>
 
       <h2>{t.endpoints}</h2>
       <ul>

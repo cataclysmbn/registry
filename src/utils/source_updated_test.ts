@@ -28,24 +28,28 @@ test("buildGitHubCommitApiUrl uses pinned source commit", () => {
 
 test("buildGitHubCommitApiUrl falls back to archive ref", () => {
   assertEquals(
-    buildGitHubCommitApiUrl(createManifest({
-      source: {
-        type: "github_archive",
-        url: "https://github.com/example/repo/archive/refs/tags/v1.2.3.zip",
-      },
-    })),
+    buildGitHubCommitApiUrl(
+      createManifest({
+        source: {
+          type: "github_archive",
+          url: "https://github.com/example/repo/archive/refs/tags/v1.2.3.zip",
+        },
+      }),
+    ),
     "https://api.github.com/repos/example/repo/commits/v1.2.3",
   )
 })
 
 test("buildGitHubCommitApiUrl skips non-GitHub archives", () => {
   assertEquals(
-    buildGitHubCommitApiUrl(createManifest({
-      source: {
-        type: "direct_url",
-        url: "https://example.com/mod.zip",
-      },
-    })),
+    buildGitHubCommitApiUrl(
+      createManifest({
+        source: {
+          type: "direct_url",
+          url: "https://example.com/mod.zip",
+        },
+      }),
+    ),
     undefined,
   )
 })

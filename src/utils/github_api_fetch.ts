@@ -34,10 +34,7 @@ type FetchGitHubJsonOptions = {
   cache?: Map<string, unknown>
 }
 
-const computeRetryDelayMs = (
-  response: Response,
-  attempt: number,
-): number | null => {
+const computeRetryDelayMs = (response: Response, attempt: number): number | null => {
   const retryAfter = response.headers.get("retry-after")
   if (retryAfter) {
     const seconds = Number(retryAfter)
@@ -56,7 +53,7 @@ const computeRetryDelayMs = (
     }
   }
 
-  const backoff = 250 * (2 ** attempt)
+  const backoff = 250 * 2 ** attempt
   return Math.min(backoff, DEFAULT_MAX_WAIT_MS)
 }
 
@@ -113,7 +110,7 @@ export const fetchGitHubJson = async <T>(
     } catch (error) {
       lastError = error
       if (attempt >= maxRetries) break
-      await sleep(Math.min(250 * (2 ** attempt), maxWaitMs))
+      await sleep(Math.min(250 * 2 ** attempt, maxWaitMs))
     }
   }
 

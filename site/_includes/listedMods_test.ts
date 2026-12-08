@@ -30,6 +30,12 @@ test("getListedModSummary excludes yanked mods from counts and recent mods", () 
     mod("active-new", "2025-01-01T00:00:00Z"),
   ])
 
-  assertEquals(result.mods.map((item) => item.manifest.id), ["active-old", "active-new"])
-  assertEquals(result.recentMods.map((item) => item.manifest.id), ["active-new", "active-old"])
+  assertEquals(
+    result.mods.map((item) => item.manifest.id),
+    ["active-old", "active-new"],
+  )
+  assertEquals(
+    result.recentMods.map((item) => item.manifest.id),
+    ["active-new", "active-old"],
+  )
 })

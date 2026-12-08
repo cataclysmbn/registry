@@ -88,9 +88,8 @@ export interface ModGroup {
  */
 export const groupModsByParent = (mods: ModPageData[]): ModGroup[] => {
   const modIds = new Set(mods.map((mod) => mod.manifest.id.toLowerCase()))
-  const [submods, parentMods] = partition(
-    mods,
-    (mod) => Boolean(mod.manifest.parent && modIds.has(mod.manifest.parent.toLowerCase())),
+  const [submods, parentMods] = partition(mods, (mod) =>
+    Boolean(mod.manifest.parent && modIds.has(mod.manifest.parent.toLowerCase())),
   )
 
   // Group submods by their parent ID
@@ -102,9 +101,10 @@ export const groupModsByParent = (mods: ModPageData[]): ModGroup[] => {
     submods: submodsByParent.get(mod.manifest.id.toLowerCase()) ?? [],
   }))
 
-  return groups.toSorted((a, b) =>
-    getTimestamp(getGroupUpdatedAt(b)) - getTimestamp(getGroupUpdatedAt(a)) ||
-    stripColorCodes(a.main.title).localeCompare(stripColorCodes(b.main.title))
+  return groups.toSorted(
+    (a, b) =>
+      getTimestamp(getGroupUpdatedAt(b)) - getTimestamp(getGroupUpdatedAt(a)) ||
+      stripColorCodes(a.main.title).localeCompare(stripColorCodes(b.main.title)),
   )
 }
 
@@ -119,7 +119,7 @@ const getGroupUpdatedAt = ({ main, submods }: ModGroup): string | undefined =>
     .toSorted((a, b) => Date.parse(b) - Date.parse(a))[0]
 
 export default ({ search, lang: currentLang = "en" }: Lume.Data) => {
-  const lang = (currentLang as Locale) in text ? currentLang as Locale : "en"
+  const lang = (currentLang as Locale) in text ? (currentLang as Locale) : "en"
   const t = text[lang]
   const submitUrl = withLangPrefix(lang, "/docs/submit/")
 
@@ -171,11 +171,7 @@ export default ({ search, lang: currentLang = "en" }: Lume.Data) => {
               <h3>{t.categories}</h3>
               {categories.map((category) => (
                 <label class="category-checkbox" key={category}>
-                  <input
-                    type="checkbox"
-                    class="category-filter"
-                    value={category}
-                  />
+                  <input type="checkbox" class="category-filter" value={category} />
                   {category}
                 </label>
               ))}
@@ -185,32 +181,30 @@ export default ({ search, lang: currentLang = "en" }: Lume.Data) => {
 
         {/* Mod Grid */}
         <div class="mods-content">
-          {groups.length === 0
-            ? (
-              <p>
-                {t.noMods} <a href={submitUrl}>{t.submitFirst}</a>
-              </p>
-            )
-            : (
-              <div class="mod-grid">
-                {groups.map((group) => (
-                  <ModCard
-                    key={group.main.manifest.id}
-                    url={group.main.url}
-                    title={group.main.title}
-                    manifest={group.main.manifest}
-                    lang={lang}
-                    showCategories
-                    submodCount={group.submods.length}
-                    usesLua={Boolean(
-                      group.main.manifest.uses_lua ||
-                        group.submods.some((submod) => submod.manifest.uses_lua),
-                    )}
-                    updatedAt={getGroupUpdatedAt(group)}
-                  />
-                ))}
-              </div>
-            )}
+          {groups.length === 0 ? (
+            <p>
+              {t.noMods} <a href={submitUrl}>{t.submitFirst}</a>
+            </p>
+          ) : (
+            <div class="mod-grid">
+              {groups.map((group) => (
+                <ModCard
+                  key={group.main.manifest.id}
+                  url={group.main.url}
+                  title={group.main.title}
+                  manifest={group.main.manifest}
+                  lang={lang}
+                  showCategories
+                  submodCount={group.submods.length}
+                  usesLua={Boolean(
+                    group.main.manifest.uses_lua ||
+                    group.submods.some((submod) => submod.manifest.uses_lua),
+                  )}
+                  updatedAt={getGroupUpdatedAt(group)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

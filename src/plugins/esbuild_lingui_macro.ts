@@ -20,8 +20,8 @@ export const linguiMacroPlugin = (): Plugin => ({
       }
 
       const source = await readFile(args.path, "utf8")
-      const usesLinguiMacro = source.includes("@lingui/core/macro") ||
-        source.includes("@lingui/react/macro")
+      const usesLinguiMacro =
+        source.includes("@lingui/core/macro") || source.includes("@lingui/react/macro")
 
       if (!usesLinguiMacro) {
         return null

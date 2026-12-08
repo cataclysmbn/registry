@@ -65,7 +65,7 @@ test("ModManifest - rejects unknown package type", () => {
     v.parse(ModManifest, {
       ...baseManifest,
       package_type: "tileset",
-    })
+    }),
   )
 })
 

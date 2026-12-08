@@ -54,14 +54,8 @@ export const ModIdPattern = /^(?=.*\S)[^/\\?#]+$/
 export const ModId = v.pipe(
   v.string("Mod ID must be a string"),
   v.minLength(1, "Mod ID cannot be empty"),
-  v.regex(
-    ModIdPattern,
-    "Mod ID cannot be empty or contain /, \\, ?, or #",
-  ),
-  v.check(
-    (value) => !/\p{Cc}/u.test(value),
-    "Mod ID cannot contain control characters",
-  ),
+  v.regex(ModIdPattern, "Mod ID cannot be empty or contain /, \\, ?, or #"),
+  v.check((value) => !/\p{Cc}/u.test(value), "Mod ID cannot contain control characters"),
 )
 export type ModId = v.InferOutput<typeof ModId>
 
@@ -106,16 +100,10 @@ export type PackageType = v.InferOutput<typeof PackageType>
  */
 export const AutoupdateConfig = v.looseObject({
   type: AutoupdateType,
-  update_url: v.optional(
-    v.string("URL to check for updates. If omitted, uses homepage."),
-  ),
-  branch: v.optional(
-    v.string('Branch to track when type is "commit"'),
-  ),
+  update_url: v.optional(v.string("URL to check for updates. If omitted, uses homepage.")),
+  branch: v.optional(v.string('Branch to track when type is "commit"')),
   regex: v.optional(
-    v.string(
-      "Regex filter for tags (PCRE2). Only tags matching this pattern are considered.",
-    ),
+    v.string("Regex filter for tags (PCRE2). Only tags matching this pattern are considered."),
   ),
 })
 export type AutoupdateConfig = v.InferOutput<typeof AutoupdateConfig>
@@ -126,10 +114,7 @@ export type AutoupdateConfig = v.InferOutput<typeof AutoupdateConfig>
  */
 export const ModSource = v.object({
   type: SourceType,
-  url: v.pipe(
-    v.string("Direct download URL for the archive (ZIP)"),
-    v.url("Invalid URL format"),
-  ),
+  url: v.pipe(v.string("Direct download URL for the archive (ZIP)"), v.url("Invalid URL format")),
   commit_sha: v.optional(
     v.pipe(
       v.string("Git commit SHA for immutability verification"),
@@ -204,10 +189,12 @@ export const Version = v.pipe(
 export const ModRelease = v.object({
   version: Version,
   source: ModSource,
-  released_at: v.optional(v.pipe(
-    v.string("ISO 8601 timestamp for when this release was published"),
-    v.isoTimestamp("Invalid ISO 8601 timestamp format"),
-  )),
+  released_at: v.optional(
+    v.pipe(
+      v.string("ISO 8601 timestamp for when this release was published"),
+      v.isoTimestamp("Invalid ISO 8601 timestamp format"),
+    ),
+  ),
 })
 export type ModRelease = v.InferOutput<typeof ModRelease>
 
@@ -227,14 +214,14 @@ const manifestFields = {
   description: v.optional(v.string("Full description of the mod")),
   author: v.array(v.string("Mod author(s)")),
   license: v.fallback(License, "ALL-RIGHTS-RESERVED"),
-  homepage: v.optional(v.pipe(
-    v.string("URL to mod homepage, repository, or documentation"),
-    v.url("Invalid URL format"),
-  )),
-  version: Version,
-  previous_releases: v.optional(
-    v.array(ModRelease, "Optional history of previous releases"),
+  homepage: v.optional(
+    v.pipe(
+      v.string("URL to mod homepage, repository, or documentation"),
+      v.url("Invalid URL format"),
+    ),
   ),
+  version: Version,
+  previous_releases: v.optional(v.array(ModRelease, "Optional history of previous releases")),
   yanked: v.optional(YankedInfo),
   dependencies: v.optional(Dependencies),
   conflicts: v.optional(Dependencies),
@@ -249,21 +236,24 @@ const manifestFields = {
   icon_url: v.optional(
     v.pipe(v.string("URL to icon image (PNG/SVG/WebP/AVIF/JPG/GIF, max 160x160)")),
   ),
-  modinfo_url: v.optional(v.pipe(
-    v.string("URL to the raw modinfo.json file"),
-    v.url("Invalid modinfo.json URL format"),
-  )),
+  modinfo_url: v.optional(
+    v.pipe(v.string("URL to the raw modinfo.json file"), v.url("Invalid modinfo.json URL format")),
+  ),
   uses_lua: v.optional(v.boolean("Whether this mod declares Lua API usage in modinfo.json")),
-  lua_api_version: v.optional(v.pipe(
-    v.number("Lua API version required by this mod"),
-    v.integer("Lua API version must be an integer"),
-  )),
+  lua_api_version: v.optional(
+    v.pipe(
+      v.number("Lua API version required by this mod"),
+      v.integer("Lua API version must be an integer"),
+    ),
+  ),
   autoupdate: v.optional(AutoupdateConfig),
   parent: v.optional(ModId),
-  last_updated: v.optional(v.pipe(
-    v.string("ISO 8601 timestamp of when the manifest was last updated"),
-    v.isoTimestamp("Invalid ISO 8601 timestamp format"),
-  )),
+  last_updated: v.optional(
+    v.pipe(
+      v.string("ISO 8601 timestamp of when the manifest was last updated"),
+      v.isoTimestamp("Invalid ISO 8601 timestamp format"),
+    ),
+  ),
 } as const
 
 /**
@@ -281,35 +271,26 @@ type ModManifestBase = v.InferOutput<typeof ModManifestBase>
 export const ModManifest = v.pipe(
   ModManifestBase,
   // Semantic check: previous releases must not include current and must be unique
-  v.check(
-    (manifest: ModManifestBase) => {
-      const prev = manifest.previous_releases
-      if (!prev || prev.length === 0) return true
+  v.check((manifest: ModManifestBase) => {
+    const prev = manifest.previous_releases
+    if (!prev || prev.length === 0) return true
 
-      const versions = prev.map((r) => r.version)
-      if (versions.includes(manifest.version)) return false
-      return new Set(versions).size === versions.length
-    },
-    "previous_releases must not include the current version and must not contain duplicates",
-  ),
+    const versions = prev.map((r) => r.version)
+    if (versions.includes(manifest.version)) return false
+    return new Set(versions).size === versions.length
+  }, "previous_releases must not include the current version and must not contain duplicates"),
   // Semantic check: mod cannot be its own parent
-  v.check(
-    (manifest: ModManifestBase) => {
-      if (!manifest.parent) return true
-      return manifest.parent.toLowerCase() !== manifest.id.toLowerCase()
-    },
-    "Mod cannot be its own parent",
-  ),
+  v.check((manifest: ModManifestBase) => {
+    if (!manifest.parent) return true
+    return manifest.parent.toLowerCase() !== manifest.id.toLowerCase()
+  }, "Mod cannot be its own parent"),
   // Semantic check: cannot both depend on and conflict with same mod
-  v.check(
-    (manifest: ModManifestBase) => {
-      if (!manifest.dependencies || !manifest.conflicts) return true
-      const depIds = new Set(Object.keys(manifest.dependencies).map((id) => id.toLowerCase()))
-      const conflictIds = Object.keys(manifest.conflicts).map((id) => id.toLowerCase())
-      return !conflictIds.some((id) => depIds.has(id))
-    },
-    "Mod cannot both depend on and conflict with the same mod",
-  ),
+  v.check((manifest: ModManifestBase) => {
+    if (!manifest.dependencies || !manifest.conflicts) return true
+    const depIds = new Set(Object.keys(manifest.dependencies).map((id) => id.toLowerCase()))
+    const conflictIds = Object.keys(manifest.conflicts).map((id) => id.toLowerCase())
+    return !conflictIds.some((id) => depIds.has(id))
+  }, "Mod cannot both depend on and conflict with the same mod"),
 )
 export type ModManifest = v.InferOutput<typeof ModManifest>
 
@@ -392,10 +373,10 @@ export const storeToManifest = computed((): ModManifestWithDefaults => {
     icon_url: store.iconUrl,
     autoupdate: store.enableAutoupdate
       ? {
-        type: store.autoupdateType as AutoupdateType,
-        branch: store.autoupdateType === "commit" ? store.autoupdateBranch : undefined,
-        regex: store.autoupdateType === "tag" ? store.autoupdateRegex : undefined,
-      }
+          type: store.autoupdateType as AutoupdateType,
+          branch: store.autoupdateType === "commit" ? store.autoupdateBranch : undefined,
+          regex: store.autoupdateType === "tag" ? store.autoupdateRegex : undefined,
+        }
       : undefined,
   })
 
@@ -435,11 +416,7 @@ export const storeToManifest = computed((): ModManifestWithDefaults => {
  * @param url - Download URL
  * @returns Manifest with defaults
  */
-export const createManifest = (
-  id: string,
-  displayName: string,
-  url: string,
-): ModManifest => ({
+export const createManifest = (id: string, displayName: string, url: string): ModManifest => ({
   schema_version: "1.0",
   id,
   display_name: displayName,

@@ -36,9 +36,7 @@ export const IdentitySection = () => (
       />
     </div>
     <div class="form-group">
-      <label htmlFor="manifest-short-description">
-        {t`Short Description *`}
-      </label>
+      <label htmlFor="manifest-short-description">{t`Short Description *`}</label>
       <input
         id="manifest-short-description"
         type="text"

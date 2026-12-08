@@ -12,10 +12,7 @@ interface GitHubImportProps {
   onSelectMod: (index: number) => void
 }
 
-export const GitHubImport = ({
-  onFetch,
-  onSelectMod,
-}: GitHubImportProps) => (
+export const GitHubImport = ({ onFetch, onSelectMod }: GitHubImportProps) => (
   <section class="form-section import-section">
     <h3>{t`Import from GitHub`}</h3>
     <div class="form-group">
@@ -48,9 +45,7 @@ export const GitHubImport = ({
 
     {store.foundMods.length > 0 && (
       <div class="found-mods">
-        <p class="found-mods-label">
-          {t`Select a mod (${store.foundMods.length} found):`}
-        </p>
+        <p class="found-mods-label">{t`Select a mod (${store.foundMods.length} found):`}</p>
         <ul class="mod-list">
           {store.foundMods.map((mod, i) => (
             <li key={i}>
@@ -59,9 +54,7 @@ export const GitHubImport = ({
                 class={`mod-list-item ${store.selectedModIndex === i ? "selected" : ""}`}
                 onClick={() => onSelectMod(i)}
               >
-                <strong class="mod-name">
-                  {stripColorCodes(mod.modinfo.name)}
-                </strong>
+                <strong class="mod-name">{stripColorCodes(mod.modinfo.name)}</strong>
                 <small class="mod-path">{mod.path || t`(root)`}</small>
               </button>
             </li>
