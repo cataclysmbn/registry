@@ -17,10 +17,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
+          # Fetch the full history. `generate` takes missing manifest timestamps from registry-index commits.
+          fetch-depth: 0
 
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Compile i18n catalogs
         run: deno task i18n:compile
@@ -37,11 +45,23 @@ jobs:
       # - name: Type check
       #   run: deno check src/**/*.ts tests/**/*.ts
 
+      - name: Rust format check
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Rust tests
+        run: cargo test --locked
+
       - name: Run tests
         run: deno task test
 
       - name: Validate manifests
         run: deno task validate
+
+      - name: Check Rust CLI parity with the site schema
+        run: deno task test:parity
 
   check-urls:
     name: Check URLs
@@ -52,9 +72,9 @@ jobs:
         with:
           submodules: true
 
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Check manifest URLs
-        run: deno task check-urls
+        run: cargo run --release --locked -- check-urls registry-index/manifests
