@@ -35,18 +35,18 @@ if you're github copilot AND NOT claude code:
 
 ### Registry CLI (Rust, `cli/`)
 
-- Run `validate`, `generate`, `check-urls`, `autoupdate` and `fetch` with the `registry` binary: `cargo run --release -- <command>`. The `deno task` entries with the same names call it.
+- Run `validate`, `generate`, `check-urls`, `autoupdate` and `fetch` with the `registry` binary: `cargo run --release -- <command>`. The `pnpm` scripts with the same names call it.
 - Parse manifests with the serde types in `cli/manifest.rs`: checked newtypes (`TryFrom<String>`) for constrained strings, `#[serde(default)]` instead of duplicated fields, `TryFrom` for cross-field rules.
 - Functions with 3 or more parameters take one options struct.
 - Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` on Rust changes.
-- The Rust manifest types mirror the valibot schema in `src/schema/manifest.ts`, which the site still uses. Change both together and run `deno task test:parity`: it checks the embedded `cli/mod_manifest.schema.json`, byte-identical `generate` output for every manifest, and `validate --write` YAML formatting against `@std/yaml`.
+- The Rust manifest types mirror the valibot schema in `src/schema/manifest.ts`, which the site still uses. Change both together and run `pnpm test:parity`: it checks the embedded `cli/mod_manifest.schema.json`, byte-identical `generate` output for every manifest, and `validate --write` YAML formatting against `@std/yaml`.
 - Mock GitHub and HTTP in tests with `mockito`, using response shapes from real responses.
 
-### Site (Deno + TypeScript)
+### Site (Node + TypeScript)
 
-- use Deno+typescript.
-- for typescript, use dependencies and prefer `@std/{name}` modules.
-- create tests and run `deno task test` and `deno fmt` and `deno lint --fix` on typescript changes.
+- use TypeScript on Node.js 24 or later with pnpm. Lume 4 and `pnpm test` load `.ts` and `.tsx` files with tsx.
+- for typescript, use dependencies and prefer `@std/{name}` modules (`pnpm add jsr:@std/{name}`).
+- create tests with `node:test` and run `pnpm test`, `pnpm fmt` and `pnpm lint` on typescript changes.
 - use https://github.com/lumeland/lume for static site generation.
 - use https://valibot.dev for schema generation and validation.
 - follow https://docs.deno.com/runtime/contributing/style_guide/, except use arrow functions for all functions, and prefer FP.
@@ -56,11 +56,11 @@ if you're github copilot AND NOT claude code:
 - Use playwright MCP for style-related tasks
 - For deployed UI behavior, verify with browser automation on the canonical deployed URL, not static HTML inspection.
 - Do not add animation unless absolutely necessary
-- DO NOT run `deno task serve`, wait for user to run web server on `:3000`
+- DO NOT run `pnpm serve`, wait for user to run web server on `:3000`
 - only rebuild when regenerating manifests (lume has hot reload)
 - do not add pointless comments like `// =================================`, banned
 - Use Octicons SVG icons for UI elements (hamburger menu uses three-bars icon)
-- Use build-time content fingerprints for cache-busted assets; do not manually bump stylesheet query strings.
+- Use build-time content fingerprints for cache-busted assets: add a `hash` attribute to the `<link>` or `<script>` and `_config.ts` renames the file to `name-<hash>.ext`. Do not bump stylesheet query strings by hand.
 - Mobile nav uses reduced gap (0.5rem) for compact icon spacing
 - Disable sticky positioning on mobile for info/aside sections
 - **Never add statistics/summary sections (total counts, category breakdowns) to homepage** - keep homepage clean and simple
