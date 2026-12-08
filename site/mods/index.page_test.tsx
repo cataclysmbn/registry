@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import type { ModManifest } from "../../mod.ts"
 import { groupModsByParent } from "./index.page.tsx"
@@ -9,7 +10,7 @@ const mod = (id: string, parent?: string): ModPageData => ({
   manifest: { id, parent } as ModManifest,
 })
 
-Deno.test("groupModsByParent renders submods with missing parents as standalone cards", () => {
+test("groupModsByParent renders submods with missing parents as standalone cards", () => {
   const groups = groupModsByParent([
     mod("parent"),
     mod("child", "parent"),

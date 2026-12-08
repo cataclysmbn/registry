@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import type { ModManifest } from "../../mod.ts"
 import { getListedModSummary } from "./listedMods.ts"
@@ -22,7 +23,7 @@ const mod = (
   } as ModManifest,
 })
 
-Deno.test("getListedModSummary excludes yanked mods from counts and recent mods", () => {
+test("getListedModSummary excludes yanked mods from counts and recent mods", () => {
   const result = getListedModSummary([
     mod("active-old", "2024-01-01T00:00:00Z"),
     mod("yanked-new", "2026-01-01T00:00:00Z", { yanked: { reason: "mainlined" } }),

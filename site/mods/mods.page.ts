@@ -3,14 +3,14 @@
  * This replaces the separate generate script for mod pages.
  */
 
+import { readdir, readFile } from "node:fs/promises"
+import { join } from "node:path"
 import * as YAML from "@std/yaml"
-import { walk } from "@std/fs"
-import { dirname, fromFileUrl, join } from "@std/path"
 import * as v from "valibot"
 import { type ModManifest, ModManifest as ModManifestSchema } from "../../src/schema/manifest.ts"
 import { resolveManifestIconUrl } from "../../src/utils/icon.ts"
 import { resolveSourceUpdatedAt, type SourceUpdatedCache } from "../../src/utils/source_updated.ts"
-import { MetaData } from "lume/plugins/metas.ts"
+import type { MetaData } from "@lumeland/plugin-metas"
 
 export const layout = "mod.tsx"
 export const lang = ["en", "ko", "ja"]
@@ -27,26 +27,18 @@ let modPageSourceData: Promise<ModPageSourceData> | undefined
 
 const loadManifests = async (): Promise<ModManifest[]> => {
   const manifests: ModManifest[] = []
-  // Get the project root (2 levels up from site/mods/)
-  const projectRoot = join(dirname(fromFileUrl(import.meta.url)), "../..")
-  const manifestDir = join(projectRoot, "registry-index/manifests")
+  const manifestDir = join(import.meta.dirname, "../../registry-index/manifests")
 
-  for await (
-    const entry of walk(manifestDir, {
-      exts: [".yaml", ".yml"],
-      includeDirs: false,
-      maxDepth: 1,
-    })
-  ) {
+  for (const entry of await readdir(manifestDir, { withFileTypes: true })) {
     // Skip example files
-    if (entry.name.startsWith("_")) continue
+    if (!entry.isFile() || !/\.ya?ml$/.test(entry.name) || entry.name.startsWith("_")) continue
 
+    const path = join(manifestDir, entry.name)
     try {
-      const content = await Deno.readTextFile(entry.path)
-      const manifest = v.parse(ModManifestSchema, YAML.parse(content))
+      const manifest = v.parse(ModManifestSchema, YAML.parse(await readFile(path, "utf8")))
       manifests.push(manifest)
     } catch (error) {
-      console.error(`Error loading ${entry.path}: ${error}`)
+      console.error(`Error loading ${path}: ${error}`)
     }
   }
 

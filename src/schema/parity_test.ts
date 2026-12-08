@@ -1,10 +1,14 @@
 /**
  * Checks that the Rust registry CLI agrees with the valibot schema and `@std/yaml` formatting the
- * site uses. Tests that run the CLI need `REGISTRY_BIN`; run them with `deno task test:parity`.
+ * site uses. Tests that run the CLI need `REGISTRY_BIN`; run them with `pnpm test:parity`.
  */
 
+import { spawnSync } from "node:child_process"
+import { copyFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
-import { join } from "@std/path"
 import * as YAML from "@std/yaml"
 import { toJsonSchema } from "@valibot/to-json-schema"
 import * as v from "valibot"
@@ -12,45 +16,45 @@ import { stringifyManifest } from "../utils/stringify.ts"
 import { ModManifest } from "./manifest.ts"
 
 const manifestDir = "registry-index/manifests"
-const bin = Deno.env.get("REGISTRY_BIN")
+const bin = process.env.REGISTRY_BIN
 
 const manifestNames = async () =>
-  (await Array.fromAsync(Deno.readDir(manifestDir)))
-    .filter((e) => e.isFile && /\.(ya?ml|json)$/.test(e.name) && !/^[_.]/.test(e.name))
+  (await readdir(manifestDir, { withFileTypes: true }))
+    .filter((e) => e.isFile() && /\.(ya?ml|json)$/.test(e.name) && !/^[_.]/.test(e.name))
     .map((e) => e.name)
     .sort()
 
-const run = async (...args: string[]) => {
-  const output = await new Deno.Command(bin!, { args, stdout: "null", stderr: "piped" }).output()
-  return { success: output.success, stderr: new TextDecoder().decode(output.stderr) }
+const run = (...args: string[]) => {
+  const output = spawnSync(bin!, args, { stdio: ["ignore", "ignore", "pipe"], encoding: "utf8" })
+  return { success: output.status === 0, stderr: output.stderr }
 }
 
-Deno.test("Rust CLI embeds the valibot JSON Schema", async () => {
+test("Rust CLI embeds the valibot JSON Schema", async () => {
   const schema = toJsonSchema(ModManifest, { typeMode: "input", errorMode: "ignore" })
   assertEquals(
-    await Deno.readTextFile("cli/mod_manifest.schema.json"),
+    await readFile("cli/mod_manifest.schema.json", "utf8"),
     JSON.stringify(schema, null, 2) + "\n",
   )
 })
 
-Deno.test({
-  name: "Rust generate writes valibot-parsed JSON for exactly the valid manifests",
-  ignore: !bin,
-  async fn() {
+test(
+  "Rust generate writes valibot-parsed JSON for exactly the valid manifests",
+  { skip: !bin },
+  async () => {
     const expected = new Map<string, ModManifest>()
     for (const name of await manifestNames()) {
-      const raw = YAML.parse(await Deno.readTextFile(join(manifestDir, name)))
+      const raw = YAML.parse(await readFile(join(manifestDir, name), "utf8"))
       const result = v.safeParse(ModManifest, raw)
       if (result.success) expected.set(result.output.id, result.output)
     }
-    const out = await Deno.makeTempDir({ prefix: "registry_parity_" })
+    const out = await mkdtemp(join(tmpdir(), "registry_parity_"))
     try {
-      const { success, stderr } = await run("generate", manifestDir, out)
+      const { success, stderr } = run("generate", manifestDir, out)
       assertEquals(success, true, stderr)
-      const files = (await Array.fromAsync(Deno.readDir(join(out, "mods")))).map((e) => e.name)
+      const files = await readdir(join(out, "mods"))
       assertEquals(files.sort(), [...expected.keys()].map((id) => `${id}.json`).sort())
       for (const [id, manifest] of expected) {
-        const actual = await Deno.readTextFile(join(out, "mods", `${id}.json`))
+        const actual = await readFile(join(out, "mods", `${id}.json`), "utf8")
         // Manifests without last_updated get the Git commit time, which valibot does not know.
         const withTime = manifest.last_updated
           ? manifest
@@ -58,32 +62,28 @@ Deno.test({
         assertEquals(actual, JSON.stringify(withTime, null, 2) + "\n", id)
       }
     } finally {
-      await Deno.remove(out, { recursive: true })
+      await rm(out, { recursive: true })
     }
   },
-})
+)
 
-Deno.test({
-  name: "Rust validate --write formats manifests like @std/yaml stringify",
-  ignore: !bin,
-  async fn() {
-    const out = await Deno.makeTempDir({ prefix: "registry_parity_" })
-    try {
-      const names = await manifestNames()
-      for (const name of names) await Deno.copyFile(join(manifestDir, name), join(out, name))
-      const { success, stderr } = await run("validate", "--write", out)
-      const valid = []
-      for (const name of names) {
-        const original = await Deno.readTextFile(join(manifestDir, name))
-        const raw = YAML.parse(original)
-        const isValid = v.safeParse(ModManifest, raw).success
-        if (isValid) valid.push(name)
-        const expected = isValid ? stringifyManifest(raw) : original
-        assertEquals(await Deno.readTextFile(join(out, name)), expected, name)
-      }
-      assertEquals(success, valid.length === names.length, stderr)
-    } finally {
-      await Deno.remove(out, { recursive: true })
+test("Rust validate --write formats manifests like @std/yaml stringify", { skip: !bin }, async () => {
+  const out = await mkdtemp(join(tmpdir(), "registry_parity_"))
+  try {
+    const names = await manifestNames()
+    for (const name of names) await copyFile(join(manifestDir, name), join(out, name))
+    const { success, stderr } = run("validate", "--write", out)
+    const valid = []
+    for (const name of names) {
+      const original = await readFile(join(manifestDir, name), "utf8")
+      const raw = YAML.parse(original)
+      const isValid = v.safeParse(ModManifest, raw).success
+      if (isValid) valid.push(name)
+      const expected = isValid ? stringifyManifest(raw) : original
+      assertEquals(await readFile(join(out, name), "utf8"), expected, name)
     }
-  },
+    assertEquals(success, valid.length === names.length, stderr)
+  } finally {
+    await rm(out, { recursive: true })
+  }
 })

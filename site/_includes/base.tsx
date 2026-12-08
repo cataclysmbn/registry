@@ -184,6 +184,17 @@ export default (
           <script dangerouslySetInnerHTML={{ __html: themeScript }} />
           {/* Our styles (imports @lumeland/ds) */}
           <link rel="stylesheet" href="/assets/styles.css" hash="" />
+          <link rel="stylesheet" href="/pagefind/ui.css" hash="" />
+          <script type="module" src="/pagefind/ui.js" hash="" />
+          {/* Search docs from docs pages and mods from all other pages */}
+          <script
+            type="module"
+            dangerouslySetInnerHTML={{
+              __html: `PagefindComponents.getInstanceManager().getInstance().searchFilters = { section: ["${
+                isDoc ? "docs" : "mod"
+              }"] }`,
+            }}
+          />
           <link
             id="highlight-theme-light"
             rel="stylesheet"
@@ -221,7 +232,9 @@ export default (
               </li>
               <li class="nav-actions">
                 <ul class="nav-actions-list">
-                  <li class="nav-search" id="search"></li>
+                  <li class="nav-search">
+                    <pagefind-searchbox />
+                  </li>
                   <li class="btn-add-wrapper">
                     <a href={addModUrl} class="btn-add">{text.nav.addMod}</a>
                   </li>

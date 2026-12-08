@@ -1,7 +1,8 @@
+import { test } from "node:test"
 import { assert, assertEquals } from "@std/assert"
 import { issueSubmission } from "./submission.ts"
 
-Deno.test("issue submission preserves Unicode YAML and query punctuation", () => {
+test("issue submission preserves Unicode YAML and query punctuation", () => {
   const manifest = "id: demo\ndescription: 한국어 日本語 & # + ?\n"
   const result = issueSubmission("demo&labels=wrong", manifest)
   const url = new URL(result.url)
@@ -14,7 +15,7 @@ Deno.test("issue submission preserves Unicode YAML and query punctuation", () =>
   assertEquals(result.prefilled, true)
 })
 
-Deno.test("issue submission falls back to an empty form for oversized encoded YAML", () => {
+test("issue submission falls back to an empty form for oversized encoded YAML", () => {
   for (
     const manifest of [
       "x".repeat(10000),
@@ -33,7 +34,7 @@ Deno.test("issue submission falls back to an empty form for oversized encoded YA
   }
 })
 
-Deno.test("issue submission includes the full YAML up to its encoded URL boundary", () => {
+test("issue submission includes the full YAML up to its encoded URL boundary", () => {
   const overhead = issueSubmission("demo", "").url.length
   const manifest = "x".repeat(8000 - overhead)
   const result = issueSubmission("demo", manifest)
@@ -43,7 +44,7 @@ Deno.test("issue submission includes the full YAML up to its encoded URL boundar
   assertEquals(issueSubmission("demo", `${manifest}x`).prefilled, false)
 })
 
-Deno.test("issue submission fallback remains bounded for oversized IDs", () => {
+test("issue submission fallback remains bounded for oversized IDs", () => {
   const result = issueSubmission("한".repeat(10000), "id: demo")
   assertEquals(result.prefilled, false)
   assert(result.url.length <= 8000)

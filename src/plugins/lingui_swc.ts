@@ -1,4 +1,4 @@
-import { transform } from "npm:@swc/core@^1.15.11"
+import { transform } from "@swc/core"
 
 const usesLinguiMacro = (source: string): boolean =>
   source.includes("@lingui/core/macro") || source.includes("@lingui/react/macro")

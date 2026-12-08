@@ -2,61 +2,62 @@
  * Tests for color code utilities.
  */
 
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import { colorCodesToHtml, ColorMap, parseColorName, stripColorCodes } from "./color.ts"
 
 // parseColorName tests
 
-Deno.test("parseColorName - simple color", () => {
+test("parseColorName - simple color", () => {
   assertEquals(parseColorName("red"), "#ff0000")
 })
 
-Deno.test("parseColorName - color with c_ prefix", () => {
+test("parseColorName - color with c_ prefix", () => {
   assertEquals(parseColorName("c_red"), "#ff0000")
 })
 
-Deno.test("parseColorName - color with i_ prefix", () => {
+test("parseColorName - color with i_ prefix", () => {
   assertEquals(parseColorName("i_red"), "#ff0000")
 })
 
-Deno.test("parseColorName - color with h_ prefix", () => {
+test("parseColorName - color with h_ prefix", () => {
   assertEquals(parseColorName("h_red"), "#ff0000")
 })
 
-Deno.test("parseColorName - light color", () => {
+test("parseColorName - light color", () => {
   assertEquals(parseColorName("light_green"), "#00ff00")
 })
 
-Deno.test("parseColorName - deprecated lt prefix", () => {
+test("parseColorName - deprecated lt prefix", () => {
   assertEquals(parseColorName("ltblue"), "#6464ff")
 })
 
-Deno.test("parseColorName - deprecated dk prefix", () => {
+test("parseColorName - deprecated dk prefix", () => {
   assertEquals(parseColorName("dkgray"), "#636363")
 })
 
-Deno.test("parseColorName - unknown color returns default", () => {
+test("parseColorName - unknown color returns default", () => {
   assertEquals(parseColorName("unknown_color"), ColorMap.unset)
 })
 
-Deno.test("parseColorName - foreground_background format", () => {
+test("parseColorName - foreground_background format", () => {
   // Should extract foreground color
   assertEquals(parseColorName("red_white"), "#ff0000")
 })
 
 // colorCodesToHtml tests
 
-Deno.test("colorCodesToHtml - simple color tag", () => {
+test("colorCodesToHtml - simple color tag", () => {
   const result = colorCodesToHtml("<color_red>Red text</color>")
   assertEquals(result, '<span style="color: #ff0000">Red text</span>')
 })
 
-Deno.test("colorCodesToHtml - color tag with matching close", () => {
+test("colorCodesToHtml - color tag with matching close", () => {
   const result = colorCodesToHtml("<color_cyan>Cyan text</color_cyan>")
   assertEquals(result, '<span style="color: #0096b4">Cyan text</span>')
 })
 
-Deno.test("colorCodesToHtml - multiple color codes", () => {
+test("colorCodesToHtml - multiple color codes", () => {
   const result = colorCodesToHtml("<color_red>Red</color> and <color_blue>Blue</color>")
   assertEquals(
     result,
@@ -64,12 +65,12 @@ Deno.test("colorCodesToHtml - multiple color codes", () => {
   )
 })
 
-Deno.test("colorCodesToHtml - preserves text without color codes", () => {
+test("colorCodesToHtml - preserves text without color codes", () => {
   const result = colorCodesToHtml("Plain text")
   assertEquals(result, "Plain text")
 })
 
-Deno.test("colorCodesToHtml - nested color codes", () => {
+test("colorCodesToHtml - nested color codes", () => {
   const result = colorCodesToHtml(
     "<color_red>Red <color_blue>Blue inside</color_blue> back to red</color_red>",
   )
@@ -79,39 +80,39 @@ Deno.test("colorCodesToHtml - nested color codes", () => {
   )
 })
 
-Deno.test("colorCodesToHtml - real world example with Korean", () => {
+test("colorCodesToHtml - real world example with Korean", () => {
   const result = colorCodesToHtml("날이 너무 <color_red>더워요 </color>")
   assertEquals(result, '날이 너무 <span style="color: #ff0000">더워요 </span>')
 })
 
-Deno.test("colorCodesToHtml - light colors", () => {
+test("colorCodesToHtml - light colors", () => {
   const result = colorCodesToHtml("<color_light_green>Light green</color>")
   assertEquals(result, '<span style="color: #00ff00">Light green</span>')
 })
 
 // stripColorCodes tests
 
-Deno.test("stripColorCodes - removes simple color tag", () => {
+test("stripColorCodes - removes simple color tag", () => {
   const result = stripColorCodes("<color_red>Red text</color>")
   assertEquals(result, "Red text")
 })
 
-Deno.test("stripColorCodes - removes color tag with matching close", () => {
+test("stripColorCodes - removes color tag with matching close", () => {
   const result = stripColorCodes("<color_cyan>Cyan text</color_cyan>")
   assertEquals(result, "Cyan text")
 })
 
-Deno.test("stripColorCodes - handles multiple color codes", () => {
+test("stripColorCodes - handles multiple color codes", () => {
   const result = stripColorCodes("<color_red>Red</color> and <color_blue>Blue</color>")
   assertEquals(result, "Red and Blue")
 })
 
-Deno.test("stripColorCodes - preserves text without color codes", () => {
+test("stripColorCodes - preserves text without color codes", () => {
   const result = stripColorCodes("Plain text")
   assertEquals(result, "Plain text")
 })
 
-Deno.test("stripColorCodes - trims whitespace", () => {
+test("stripColorCodes - trims whitespace", () => {
   const result = stripColorCodes("  <color_red>text</color>  ")
   assertEquals(result, "text")
 })

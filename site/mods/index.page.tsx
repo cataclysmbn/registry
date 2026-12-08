@@ -214,7 +214,7 @@ export default ({ search, lang: currentLang = "en" }: Lume.Data) => {
         </div>
       </div>
 
-      <script type="module" src="/mods/filter.js" />
+      <script type="module" src="/mods/filter.js" hash="" />
     </>
   )
 }

@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
 import * as v from "valibot"
 
 const DEFAULT_USER_AGENT = "cata-bn-registry/1.0"
@@ -6,49 +8,12 @@ const DEFAULT_MAX_WAIT_MS = 30_000
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-const tryGetEnv = (key: string): string | undefined => {
-  try {
-    const value = Deno.env.get(key)
-    return value?.trim() ? value.trim() : undefined
-  } catch {
-    return undefined
-  }
-}
-
-const canRunCommands = async (): Promise<boolean> => {
-  try {
-    const status = await Deno.permissions.query({ name: "run" })
-    return status.state === "granted"
-  } catch {
-    return false
-  }
-}
-
-const commandExists = async (cmd: string): Promise<boolean> => {
-  try {
-    const proc = new Deno.Command(cmd, { args: ["--version"], stdout: "null", stderr: "null" })
-    const { success } = await proc.output()
-    return success
-  } catch {
-    return false
-  }
-}
+const tryGetEnv = (key: string): string | undefined => process.env[key]?.trim() || undefined
 
 const tryGetGhAuthToken = async (): Promise<string | undefined> => {
-  if (!(await canRunCommands())) return undefined
-  if (!(await commandExists("gh"))) return undefined
-
   try {
-    const proc = new Deno.Command("gh", {
-      args: ["auth", "token"],
-      stdout: "piped",
-      stderr: "null",
-    })
-    const { success, stdout } = await proc.output()
-    if (!success) return undefined
-
-    const token = new TextDecoder().decode(stdout).trim()
-    return token ? token : undefined
+    const { stdout } = await promisify(execFile)("gh", ["auth", "token"])
+    return stdout.trim() || undefined
   } catch {
     return undefined
   }

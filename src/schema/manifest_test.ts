@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals, assertThrows } from "@std/assert"
 import * as v from "valibot"
 import {
@@ -23,7 +24,7 @@ const baseManifest = {
   },
 }
 
-Deno.test("ModManifest - accepts game mod IDs with uppercase and spaces", () => {
+test("ModManifest - accepts game mod IDs with uppercase and spaces", () => {
   const manifest = v.parse(ModManifest, {
     ...baseManifest,
     id: "XE038 Patch",
@@ -34,7 +35,7 @@ Deno.test("ModManifest - accepts game mod IDs with uppercase and spaces", () => 
   assertEquals(manifest.dependencies?.["Sudo Requiem"], ">=1.0.0")
 })
 
-Deno.test("ModManifestWithDefaults - skips incomplete or invalid dependency rows", () => {
+test("ModManifestWithDefaults - skips incomplete or invalid dependency rows", () => {
   const dependencies = completedDependencies([
     ["bn", ">=0.9.1"],
     ["", ""],
@@ -49,7 +50,7 @@ Deno.test("ModManifestWithDefaults - skips incomplete or invalid dependency rows
   assertEquals(manifest.dependencies, { bn: ">=0.9.1" })
 })
 
-Deno.test("ModManifest - accepts soundpack package type", () => {
+test("ModManifest - accepts soundpack package type", () => {
   const manifest = v.parse(ModManifest, {
     ...baseManifest,
     package_type: "soundpack",
@@ -59,7 +60,7 @@ Deno.test("ModManifest - accepts soundpack package type", () => {
   assertEquals(manifest.package_type, "soundpack")
 })
 
-Deno.test("ModManifest - rejects unknown package type", () => {
+test("ModManifest - rejects unknown package type", () => {
   assertThrows(() =>
     v.parse(ModManifest, {
       ...baseManifest,
@@ -68,7 +69,7 @@ Deno.test("ModManifest - rejects unknown package type", () => {
   )
 })
 
-Deno.test("ModManifest - accepts Lua metadata", () => {
+test("ModManifest - accepts Lua metadata", () => {
   const manifest = v.parse(ModManifest, {
     ...baseManifest,
     modinfo_url: "https://raw.githubusercontent.com/example/test/main/modinfo.json",
@@ -81,12 +82,12 @@ Deno.test("ModManifest - accepts Lua metadata", () => {
 })
 
 // Tests for SemVerRange schema
-Deno.test("SemVerRange - exact version", () => {
+test("SemVerRange - exact version", () => {
   assertEquals(v.safeParse(SemVerRange, "1.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, "0.9.1").success, true)
 })
 
-Deno.test("SemVerRange - comparison operators", () => {
+test("SemVerRange - comparison operators", () => {
   assertEquals(v.safeParse(SemVerRange, ">=1.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, ">1.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, "<=2.0.0").success, true)
@@ -94,19 +95,19 @@ Deno.test("SemVerRange - comparison operators", () => {
   assertEquals(v.safeParse(SemVerRange, "=1.0.0").success, true)
 })
 
-Deno.test("SemVerRange - caret ranges", () => {
+test("SemVerRange - caret ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "^1.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, "^0.2.3").success, true)
   assertEquals(v.safeParse(SemVerRange, "^1.2.x").success, true)
 })
 
-Deno.test("SemVerRange - tilde ranges", () => {
+test("SemVerRange - tilde ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "~1.2.3").success, true)
   assertEquals(v.safeParse(SemVerRange, "~1.2").success, true)
   assertEquals(v.safeParse(SemVerRange, "~1").success, true)
 })
 
-Deno.test("SemVerRange - x-ranges", () => {
+test("SemVerRange - x-ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "*").success, true)
   assertEquals(v.safeParse(SemVerRange, "1.x").success, true)
   assertEquals(v.safeParse(SemVerRange, "1.2.x").success, true)
@@ -114,65 +115,65 @@ Deno.test("SemVerRange - x-ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "1.*").success, true)
 })
 
-Deno.test("SemVerRange - hyphen ranges", () => {
+test("SemVerRange - hyphen ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "1.0.0 - 2.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, "1.2 - 2.3.4").success, true)
 })
 
-Deno.test("SemVerRange - compound ranges", () => {
+test("SemVerRange - compound ranges", () => {
   assertEquals(v.safeParse(SemVerRange, ">=1.0.0 <2.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, ">=1.2.3 <1.2.4").success, true)
 })
 
-Deno.test("SemVerRange - or ranges", () => {
+test("SemVerRange - or ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "1.2.7 || >=1.2.9 <2.0.0").success, true)
   assertEquals(v.safeParse(SemVerRange, ">=1.0.0 <2.0.0 || >=3.0.0").success, true)
 })
 
-Deno.test("SemVerRange - prerelease", () => {
+test("SemVerRange - prerelease", () => {
   assertEquals(v.safeParse(SemVerRange, ">=1.2.3-alpha.0").success, true)
   assertEquals(v.safeParse(SemVerRange, "~1.2.3-beta.2").success, true)
 })
 
-Deno.test("SemVerRange - rejects invalid ranges", () => {
+test("SemVerRange - rejects invalid ranges", () => {
   assertEquals(v.safeParse(SemVerRange, "").success, false)
   assertEquals(v.safeParse(SemVerRange, "not-a-version").success, false)
   assertEquals(v.safeParse(SemVerRange, "abc").success, false)
 })
 
 // Tests for ModId schema
-Deno.test("ModId - valid lowercase with underscores", () => {
+test("ModId - valid lowercase with underscores", () => {
   assertEquals(v.safeParse(ModId, "arcana_patch").success, true)
   assertEquals(v.safeParse(ModId, "test_mod").success, true)
 })
 
-Deno.test("ModId - valid lowercase with dashes", () => {
+test("ModId - valid lowercase with dashes", () => {
   assertEquals(v.safeParse(ModId, "arcana-patch").success, true)
   assertEquals(v.safeParse(ModId, "test-mod").success, true)
 })
 
-Deno.test("ModId - valid starting with number", () => {
+test("ModId - valid starting with number", () => {
   assertEquals(v.safeParse(ModId, "3x_healing").success, true)
   assertEquals(v.safeParse(ModId, "123mod").success, true)
 })
 
-Deno.test("ModId - accepts game IDs with uppercase and spaces", () => {
+test("ModId - accepts game IDs with uppercase and spaces", () => {
   assertEquals(v.safeParse(ModId, "Arcana").success, true)
   assertEquals(v.safeParse(ModId, "Test Mod").success, true)
 })
 
-Deno.test("ModId - rejects URL delimiter and control characters", () => {
+test("ModId - rejects URL delimiter and control characters", () => {
   assertEquals(v.safeParse(ModId, "mod#1").success, false)
   assertEquals(v.safeParse(ModId, "mod?1").success, false)
   assertEquals(v.safeParse(ModId, "mod/sub").success, false)
   assertEquals(v.safeParse(ModId, "mod\nsub").success, false)
 })
 
-Deno.test("ModId - rejects empty string", () => {
+test("ModId - rejects empty string", () => {
   assertEquals(v.safeParse(ModId, "").success, false)
 })
 
-Deno.test("ModIdPattern - matches game mod IDs", () => {
+test("ModIdPattern - matches game mod IDs", () => {
   assertEquals(ModIdPattern.test("arcana"), true)
   assertEquals(ModIdPattern.test("Arcana Patch"), true)
   assertEquals(ModIdPattern.test("3x_healing"), true)

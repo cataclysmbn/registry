@@ -1,7 +1,8 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import { formatLastUpdatedAbsolute, formatLastUpdatedRelativeDays } from "./last_updated.ts"
 
-Deno.test("formatLastUpdatedRelativeDays formats past timestamps in days", () => {
+test("formatLastUpdatedRelativeDays formats past timestamps in days", () => {
   assertEquals(
     formatLastUpdatedRelativeDays({
       timestamp: "2026-05-15T12:00:00.000Z",
@@ -11,7 +12,7 @@ Deno.test("formatLastUpdatedRelativeDays formats past timestamps in days", () =>
   )
 })
 
-Deno.test("formatLastUpdatedRelativeDays uses today for same-day timestamps", () => {
+test("formatLastUpdatedRelativeDays uses today for same-day timestamps", () => {
   assertEquals(
     formatLastUpdatedRelativeDays({
       timestamp: "2026-05-19T18:00:00.000Z",
@@ -21,11 +22,11 @@ Deno.test("formatLastUpdatedRelativeDays uses today for same-day timestamps", ()
   )
 })
 
-Deno.test("formatLastUpdatedAbsolute formats UTC timestamps for hover titles", () => {
+test("formatLastUpdatedAbsolute formats UTC timestamps for hover titles", () => {
   assertEquals(formatLastUpdatedAbsolute("2026-05-15T01:02:03.000Z"), "2026-05-15 01:02:03")
 })
 
-Deno.test("last updated formatters return undefined for invalid timestamps", () => {
+test("last updated formatters return undefined for invalid timestamps", () => {
   assertEquals(formatLastUpdatedRelativeDays({ timestamp: "invalid" }), undefined)
   assertEquals(formatLastUpdatedAbsolute("invalid"), undefined)
 })

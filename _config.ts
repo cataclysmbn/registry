@@ -1,141 +1,78 @@
-import lume from "lume/mod.ts"
-import date from "lume/plugins/date.ts"
-import pagefind from "lume/plugins/pagefind.ts"
+import { createHash } from "node:crypto"
+import lume from "@lumeland/lume"
+import date from "@lumeland/plugin-date"
+import pagefind from "@lumeland/plugin-pagefind"
 import { jsxLingui } from "./src/plugins/jsx_lingui.ts"
-import metas from "lume/plugins/metas.ts"
-import sitemap from "lume/plugins/sitemap.ts"
-import esbuild from "lume/plugins/esbuild.ts"
-import relativeUrls from "lume/plugins/relative_urls.ts"
-import minifyHTML from "lume/plugins/minify_html.ts"
-import robots from "lume/plugins/robots.ts"
-import jsonLd from "lume/plugins/json_ld.ts"
-import multilanguage from "lume/plugins/multilanguage.ts"
-import cacheBusting from "https://cdn.jsdelivr.net/gh/lumeland/experimental-plugins@2a2441fa5300d1ffafe6ba60876919da00a48d48/cache_busting/mod.ts"
-import * as posix from "@std/path/posix"
+import metas from "@lumeland/plugin-metas"
+import sitemap from "@lumeland/plugin-sitemap"
+import esbuild from "@lumeland/plugin-esbuild"
+import modifyUrls from "@lumeland/plugin-modify-urls"
+import relativeUrls from "@lumeland/plugin-relative-urls"
+import minifyHTML from "@lumeland/plugin-minify-html"
+import robots from "@lumeland/plugin-robots"
+import jsonLd from "@lumeland/plugin-json-ld"
+import multilanguage from "@lumeland/plugin-multilanguage"
 import { linguiMacroPlugin } from "./src/plugins/esbuild_lingui_macro.ts"
 
 const site = lume({ src: "./site", dest: "./_site" })
+
+// Exit with code 1 when the build fails. `lume build` prints the error and exits with code 0.
+let built = false
+site.addEventListener("afterBuild", () => {
+  built = true
+})
+process.on("beforeExit", () => {
+  if (!built) process.exitCode = 1
+})
 
 // Bundle client scripts (must be before metas)
 site.add("app/main.tsx")
 site.add("mods/filter.ts")
 site.use(esbuild({
-  denoConfig: "site/app/deno.json",
   options: {
-    sourcemap: "both",
+    tsconfig: "app/tsconfig.json",
     minify: true,
-    entryNames: "[dir]/[name]-[hash]",
-    chunkNames: "chunks/[name]-[hash]",
-    assetNames: "assets/[name]-[hash]",
     define: { "process.env.NODE_ENV": '"production"' },
     plugins: [linguiMacroPlugin()],
   },
 }))
 
+site.use(pagefind({
+  componentUI: { cssFile: "/pagefind/ui.css", jsFile: "/pagefind/ui.js" },
+}))
+
+// Rename assets linked with a `hash` attribute to `name-<content hash>.ext`
+const fingerprints = new Map<string, Promise<string>>()
+const fingerprint = async (path: string) => {
+  const content = await site.getContent(path, true)
+  const file = [...site.pages, ...site.files].find((file) => file.data.url === path)
+  if (!content || !file) throw new Error(`Unable to find the file "${path}"`)
+  const hash = createHash("sha1").update(content).digest("hex").slice(0, 10)
+  return file.data.url = path.replace(/(\.\w+)$/, `-${hash}$1`)
+}
+site.addEventListener("beforeUpdate", () => fingerprints.clear())
+site.use(modifyUrls({
+  fn: (url, page, element) => {
+    if (!element?.hasAttribute("hash")) return url
+    element.removeAttribute("hash")
+    const path = new URL(url, new URL(page.data.url, "file:")).pathname
+    if (!fingerprints.has(path)) fingerprints.set(path, fingerprint(path))
+    return fingerprints.get(path)!
+  },
+}))
+
 // Core plugins
-site.use(cacheBusting())
 site.use(relativeUrls())
 site.use(multilanguage({
   languages: ["en", "ko", "ja"],
   defaultLanguage: "en",
 }))
 site.use(date())
-
-site.use(pagefind({
-  ui: {
-    containerId: "search",
-    showImages: false,
-    showEmptyFilters: false,
-    resetStyles: true,
-  },
-}))
-
-const getPagefindInitScript = (section: "docs" | "mod"): string => `
-window.addEventListener("DOMContentLoaded", () => {
-  const search = new PagefindUI({
-    element: "#search",
-    showImages: false,
-    showEmptyFilters: false,
-    resetStyles: true,
-    bundlePath: "/pagefind/",
-    baseUrl: "/",
-  });
-  search.triggerFilters({ section: ["${section}"] });
-});
-`
-
-site.process([".html"], (pages) => {
-  for (const page of pages) {
-    const { document } = page
-    if (!document) continue
-
-    const searchContainer = document.getElementById("search")
-    if (!searchContainer) continue
-
-    const isDocsPage = Boolean(
-      document.querySelector("meta[data-pagefind-filter='section:docs']"),
-    )
-    const section = isDocsPage ? "docs" : "mod"
-
-    const scripts = document.querySelectorAll("script")
-    for (const script of scripts) {
-      if (!script.innerHTML?.includes("new PagefindUI")) continue
-      script.innerHTML = getPagefindInitScript(section)
-      break
-    }
-  }
-})
-
 site.use(jsxLingui())
 site.use(metas())
 site.use(sitemap())
 site.use(robots())
 site.use(jsonLd())
-
-const bundledScriptSources = new Map([
-  ["/app/main.js", ["app/main.tsx", "/app/main.tsx"]],
-  ["/mods/filter.js", ["mods/filter.ts", "/mods/filter.ts"]],
-])
-
-const toRootPath = (path: string): string => path.startsWith("/") ? path : `/${path}`
-const withoutSearch = (path: string): string => path.split(/[?#]/, 1)[0]
-
-const resolvePagePath = (pagePath: string, path: string): string => {
-  const cleanPath = withoutSearch(path)
-  if (cleanPath.startsWith("/")) return cleanPath
-  const pageDir = posix.dirname(toRootPath(pagePath))
-  return toRootPath(posix.normalize(posix.join(pageDir, cleanPath)))
-}
-
-const relativeToPage = (pagePath: string, targetPath: string): string => {
-  const pageDir = posix.dirname(toRootPath(pagePath))
-  return posix.relative(pageDir, toRootPath(targetPath)) || posix.basename(targetPath)
-}
-
-site.process([".html"], (pages, allPages) => {
-  const bundledScriptUrls = new Map(
-    [...bundledScriptSources].map(([originalUrl, sourcePaths]) => [
-      originalUrl,
-      toRootPath(
-        allPages.find((page) => sourcePaths.includes(page.sourcePath))?.data.url as string ??
-          originalUrl,
-      ),
-    ]),
-  )
-
-  for (const page of pages) {
-    const { document } = page
-    if (!document) continue
-
-    for (const script of document.querySelectorAll("script[src]")) {
-      const source = script.getAttribute("src")
-      if (!source) continue
-      const bundledUrl = bundledScriptUrls.get(resolvePagePath(page.outputPath, source))
-      if (bundledUrl) script.setAttribute("src", relativeToPage(page.outputPath, bundledUrl))
-    }
-  }
-})
-
 site.use(minifyHTML())
 
 site.copy("generated")

@@ -3,10 +3,11 @@
  * Note: Schema validation is handled by valibot - we only test our parsing/conversion logic.
  */
 
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import { convertDependencies, modInfoToManifestBase, parseModInfo } from "./modinfo.ts"
 
-Deno.test("parseModInfo - single object", () => {
+test("parseModInfo - single object", () => {
   const json = JSON.stringify({
     type: "MOD_INFO",
     id: "test_mod",
@@ -18,7 +19,7 @@ Deno.test("parseModInfo - single object", () => {
   assertEquals(result[0].id, "test_mod")
 })
 
-Deno.test("parseModInfo - array of objects", () => {
+test("parseModInfo - array of objects", () => {
   const json = JSON.stringify([
     { type: "MOD_INFO", id: "mod1", name: "Mod 1" },
     { type: "OTHER", id: "other" }, // Should be filtered out
@@ -31,7 +32,7 @@ Deno.test("parseModInfo - array of objects", () => {
   assertEquals(result[1].id, "mod2")
 })
 
-Deno.test("parseModInfo - non-MOD_INFO object", () => {
+test("parseModInfo - non-MOD_INFO object", () => {
   const json = JSON.stringify({
     type: "CORE",
     id: "core",
@@ -41,7 +42,7 @@ Deno.test("parseModInfo - non-MOD_INFO object", () => {
   assertEquals(result.length, 0)
 })
 
-Deno.test("parseModInfo - filters out invalid schema entries", () => {
+test("parseModInfo - filters out invalid schema entries", () => {
   // Entry with invalid field types should be filtered out
   const json = JSON.stringify([
     { type: "MOD_INFO", id: "valid_mod", name: "Valid Mod" },
@@ -56,7 +57,7 @@ Deno.test("parseModInfo - filters out invalid schema entries", () => {
   assertEquals(result[1].id, "another_valid")
 })
 
-Deno.test("parseModInfo - accepts valid optional fields", () => {
+test("parseModInfo - accepts valid optional fields", () => {
   const json = JSON.stringify({
     type: "MOD_INFO",
     id: "full_mod",
@@ -76,7 +77,7 @@ Deno.test("parseModInfo - accepts valid optional fields", () => {
   assertEquals(result[0].category, "content")
 })
 
-Deno.test("parseModInfo - accepts legacy ident field", () => {
+test("parseModInfo - accepts legacy ident field", () => {
   const json = JSON.stringify({
     type: "MOD_INFO",
     ident: "legacy_mod",
@@ -88,7 +89,7 @@ Deno.test("parseModInfo - accepts legacy ident field", () => {
   assertEquals(result[0].id, "legacy_mod")
 })
 
-Deno.test("parseModInfo - accepts mutation category", () => {
+test("parseModInfo - accepts mutation category", () => {
   const json = JSON.stringify({
     type: "MOD_INFO",
     id: "mutation_mod",
@@ -101,7 +102,7 @@ Deno.test("parseModInfo - accepts mutation category", () => {
   assertEquals(result[0].category, "mutations")
 })
 
-Deno.test("parseModInfo - accepts Lua API version", () => {
+test("parseModInfo - accepts Lua API version", () => {
   const json = JSON.stringify({
     type: "MOD_INFO",
     id: "lua_mod",
@@ -116,27 +117,27 @@ Deno.test("parseModInfo - accepts Lua API version", () => {
 
 // convertDependencies tests
 
-Deno.test("convertDependencies - undefined returns undefined", () => {
+test("convertDependencies - undefined returns undefined", () => {
   assertEquals(convertDependencies(undefined), undefined)
   assertEquals(convertDependencies([]), undefined)
 })
 
-Deno.test("convertDependencies - bn gets default version", () => {
+test("convertDependencies - bn gets default version", () => {
   const result = convertDependencies(["bn"])
   assertEquals(result, { bn: ">=0.9.1" })
 })
 
-Deno.test("convertDependencies - dda converted to bn", () => {
+test("convertDependencies - dda converted to bn", () => {
   const result = convertDependencies(["dda"])
   assertEquals(result, { bn: ">=0.9.1" })
 })
 
-Deno.test("convertDependencies - other mods get wildcard", () => {
+test("convertDependencies - other mods get wildcard", () => {
   const result = convertDependencies(["other_mod"])
   assertEquals(result, { other_mod: "*" })
 })
 
-Deno.test("convertDependencies - mixed dependencies", () => {
+test("convertDependencies - mixed dependencies", () => {
   const result = convertDependencies(["bn", "arcana", "magiclysm"])
   assertEquals(result, {
     bn: ">=0.9.1",
@@ -147,7 +148,7 @@ Deno.test("convertDependencies - mixed dependencies", () => {
 
 // modInfoToManifestBase tests
 
-Deno.test("modInfoToManifestBase - converts fields", () => {
+test("modInfoToManifestBase - converts fields", () => {
   const modinfo = {
     type: "MOD_INFO" as const,
     id: "test_mod",
@@ -170,7 +171,7 @@ Deno.test("modInfoToManifestBase - converts fields", () => {
   })
 })
 
-Deno.test("modInfoToManifestBase - handles missing authors", () => {
+test("modInfoToManifestBase - handles missing authors", () => {
   const modinfo = {
     type: "MOD_INFO" as const,
     id: "test_mod",

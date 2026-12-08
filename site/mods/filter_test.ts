@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import * as v from "valibot"
 import { compareModCards, filterCards, SortSchema } from "./filter.ts"
@@ -5,12 +6,12 @@ import { compareModCards, filterCards, SortSchema } from "./filter.ts"
 const card = (title: string, updatedAt = "", modCount?: string): HTMLElement =>
   ({ dataset: { title, updatedAt, modCount }, style: {} }) as unknown as HTMLElement
 
-Deno.test("SortSchema falls back to newest update sort for invalid query values", () => {
+test("SortSchema falls back to newest update sort for invalid query values", () => {
   assertEquals(v.parse(SortSchema, "title-asc"), "title-asc")
   assertEquals(v.parse(SortSchema, "nope"), "updated-desc")
 })
 
-Deno.test("compareModCards sorts by newest update with title fallback", () => {
+test("compareModCards sorts by newest update with title fallback", () => {
   const cards = [
     card("Beta", "2024-01-01T00:00:00Z"),
     card("Alpha", "2025-01-01T00:00:00Z"),
@@ -25,7 +26,7 @@ Deno.test("compareModCards sorts by newest update with title fallback", () => {
   )
 })
 
-Deno.test("compareModCards sorts titles both directions", () => {
+test("compareModCards sorts titles both directions", () => {
   const cards = [card("Beta"), card("Alpha")]
   assertEquals(
     cards.toSorted((a, b) => compareModCards(a, b, "title-asc")).map((item) => item.dataset.title),
@@ -37,7 +38,7 @@ Deno.test("compareModCards sorts titles both directions", () => {
   )
 })
 
-Deno.test("filterCards counts submods for visible mod groups", () => {
+test("filterCards counts submods for visible mod groups", () => {
   const countEl = { textContent: "" } as HTMLElement
   filterCards(
     [card("Parent", "", "3"), card("Standalone")],

@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import {
   resolveManifestIconCandidates,
@@ -5,7 +6,7 @@ import {
   WELL_KNOWN_ICON_EXTENSIONS,
 } from "./icon.ts"
 
-Deno.test("resolveManifestIconUrl - preserves explicit icon_url", () => {
+test("resolveManifestIconUrl - preserves explicit icon_url", () => {
   const iconUrl = resolveManifestIconUrl({
     icon_url: "https://example.com/custom-icon.png",
     source: {
@@ -17,7 +18,7 @@ Deno.test("resolveManifestIconUrl - preserves explicit icon_url", () => {
   assertEquals(iconUrl, "https://example.com/custom-icon.png")
 })
 
-Deno.test("resolveManifestIconUrl - falls back using commit and extract path", () => {
+test("resolveManifestIconUrl - falls back using commit and extract path", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
@@ -33,7 +34,7 @@ Deno.test("resolveManifestIconUrl - falls back using commit and extract path", (
   )
 })
 
-Deno.test("resolveManifestIconUrl - strips archive root directory in extract path", () => {
+test("resolveManifestIconUrl - strips archive root directory in extract path", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
@@ -50,7 +51,7 @@ Deno.test("resolveManifestIconUrl - strips archive root directory in extract pat
   )
 })
 
-Deno.test("resolveManifestIconUrl - falls back at repository root", () => {
+test("resolveManifestIconUrl - falls back at repository root", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
@@ -61,7 +62,7 @@ Deno.test("resolveManifestIconUrl - falls back at repository root", () => {
   assertEquals(iconUrl, "https://raw.githubusercontent.com/owner/repo/main/icon.png")
 })
 
-Deno.test("resolveManifestIconUrl - handles dot extract path", () => {
+test("resolveManifestIconUrl - handles dot extract path", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
@@ -73,7 +74,7 @@ Deno.test("resolveManifestIconUrl - handles dot extract path", () => {
   assertEquals(iconUrl, "https://raw.githubusercontent.com/owner/repo/main/icon.png")
 })
 
-Deno.test("resolveManifestIconUrl - returns undefined for non-github sources", () => {
+test("resolveManifestIconUrl - returns undefined for non-github sources", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "direct_url",
@@ -84,7 +85,7 @@ Deno.test("resolveManifestIconUrl - returns undefined for non-github sources", (
   assertEquals(iconUrl, undefined)
 })
 
-Deno.test("resolveManifestIconUrl - returns undefined for unsupported archive URL", () => {
+test("resolveManifestIconUrl - returns undefined for unsupported archive URL", () => {
   const iconUrl = resolveManifestIconUrl({
     source: {
       type: "github_archive",
@@ -95,7 +96,7 @@ Deno.test("resolveManifestIconUrl - returns undefined for unsupported archive UR
   assertEquals(iconUrl, undefined)
 })
 
-Deno.test("resolveManifestIconCandidates - returns all well-known extensions", () => {
+test("resolveManifestIconCandidates - returns all well-known extensions", () => {
   const iconUrls = resolveManifestIconCandidates({
     source: {
       type: "github_archive",
@@ -111,7 +112,7 @@ Deno.test("resolveManifestIconCandidates - returns all well-known extensions", (
   )
 })
 
-Deno.test("resolveManifestIconCandidates - keeps explicit icon_url only", () => {
+test("resolveManifestIconCandidates - keeps explicit icon_url only", () => {
   const iconUrls = resolveManifestIconCandidates({
     icon_url: "https://example.com/custom-icon.webp",
     source: {

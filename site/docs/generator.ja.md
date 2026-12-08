@@ -30,4 +30,4 @@ url: /docs/generator/
   </noscript>
 </div>
 
-<script type="module" src="/app/main.js"></script>
+<script type="module" src="/app/main.js" hash></script>

@@ -1,3 +1,4 @@
+import { test } from "node:test"
 import { assertEquals } from "@std/assert"
 import type { ModManifest } from "../schema/manifest.ts"
 import { buildGitHubCommitApiUrl } from "./source_updated.ts"
@@ -18,14 +19,14 @@ const createManifest = (overrides: Partial<ModManifest> = {}): ModManifest => ({
   ...overrides,
 })
 
-Deno.test("buildGitHubCommitApiUrl uses pinned source commit", () => {
+test("buildGitHubCommitApiUrl uses pinned source commit", () => {
   assertEquals(
     buildGitHubCommitApiUrl(createManifest()),
     "https://api.github.com/repos/example/repo/commits/0123456789abcdef0123456789abcdef01234567",
   )
 })
 
-Deno.test("buildGitHubCommitApiUrl falls back to archive ref", () => {
+test("buildGitHubCommitApiUrl falls back to archive ref", () => {
   assertEquals(
     buildGitHubCommitApiUrl(createManifest({
       source: {
@@ -37,7 +38,7 @@ Deno.test("buildGitHubCommitApiUrl falls back to archive ref", () => {
   )
 })
 
-Deno.test("buildGitHubCommitApiUrl skips non-GitHub archives", () => {
+test("buildGitHubCommitApiUrl skips non-GitHub archives", () => {
   assertEquals(
     buildGitHubCommitApiUrl(createManifest({
       source: {

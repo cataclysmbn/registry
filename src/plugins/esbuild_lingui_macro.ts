@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import type { OnLoadArgs, Plugin, PluginBuild } from "esbuild"
 import { transformLinguiMacroWithSwc } from "./lingui_swc.ts"
 
@@ -11,14 +12,14 @@ const getLoader = (path: string): "js" | "jsx" | "ts" | "tsx" => {
 export const linguiMacroPlugin = (): Plugin => ({
   name: "lingui-macro",
   setup: (build: PluginBuild) => {
-    const appRoot = `${Deno.cwd()}/site/app/`
+    const appRoot = `${process.cwd()}/site/app/`
 
     build.onLoad({ filter: /\.[jt]sx?$/ }, async (args: OnLoadArgs) => {
       if (!args.path.startsWith(appRoot)) {
         return null
       }
 
-      const source = await Deno.readTextFile(args.path)
+      const source = await readFile(args.path, "utf8")
       const usesLinguiMacro = source.includes("@lingui/core/macro") ||
         source.includes("@lingui/react/macro")
 
