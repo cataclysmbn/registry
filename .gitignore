@@ -27,3 +27,6 @@ coverage/
 
 # Compiled i18n files
 site/app/locales/*/messages.ts
+
+# Rust build output
+/target/
