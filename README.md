@@ -39,6 +39,23 @@ git -C registry-index fetch origin main
 git -C registry-index checkout -B main origin/main
 ```
 
+## Development
+
+The registry CLI is a Rust binary in [`cli/`](./cli) and needs [Rust](https://rustup.rs). The site
+is built with [Deno](https://deno.com) and [Lume](https://lume.land).
+
+```bash
+cargo run --release -- validate          # check registry-index/manifests
+cargo run --release -- generate          # write registry-index/generated
+cargo run --release -- check-urls        # check download, icon and modinfo URLs
+cargo run --release -- autoupdate        # update manifests from GitHub tags and commits
+cargo run --release -- fetch owner/repo  # create manifests from a repository's modinfo.json files
+cargo test                               # CLI tests
+deno task test                           # site tests
+deno task test:parity                    # check the CLI against the site's valibot schema
+deno task build                          # generate data and build the site
+```
+
 ## Credits
 
 Structure inspired by

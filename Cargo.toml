@@ -1,0 +1,30 @@
+[package]
+name = "registry"
+version = "0.1.0"
+edition = "2024"
+description = "Cataclysm: Bright Nights Mod Registry CLI"
+license = "AGPL-3.0-only"
+publish = false
+
+[[bin]]
+name = "registry"
+path = "cli/main.rs"
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6.10", features = ["derive"] }
+dialoguer = { version = "0.12.1", default-features = false }
+indexmap = { version = "2.14.2", features = ["serde"] }
+percent-encoding = "2.3.2"
+regex = "1.13.2"
+semver = "1.0.28"
+serde = { version = "1.0.229", features = ["derive"] }
+serde-saphyr = "3.0.0"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+ureq = "3.6.0"
+url = "2.5.9"
+
+[dev-dependencies]
+mockito = "1.7.2"
+tempfile = "3.27.0"

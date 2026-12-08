@@ -48,9 +48,10 @@ git clone https://github.com/cataclysmbn/registry.git
 git clone https://github.com/YOUR_USERNAME/registry-index.git
 cd registry
 
-deno task fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
+# Rust가 필요합니다: https://rustup.rs
+cargo run --release -- fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
 # 또는
-deno task fetch yourname/your-mod -o ../registry-index/manifests
+cargo run --release -- fetch yourname/your-mod -o ../registry-index/manifests
 ```
 
 ### 방법 C: 수동 작성
@@ -60,8 +61,8 @@ deno task fetch yourname/your-mod -o ../registry-index/manifests
 ## 3단계: 명세서 검증
 
 ```bash
-deno task validate registry-index/manifests/your_mod_id.yaml
-deno task check-urls registry-index/manifests/your_mod_id.yaml
+cargo run --release -- validate registry-index/manifests/your_mod_id.yaml
+cargo run --release -- check-urls registry-index/manifests/your_mod_id.yaml
 ```
 
 ## 4단계: Pull Request 제출

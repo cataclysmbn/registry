@@ -48,9 +48,10 @@ git clone https://github.com/cataclysmbn/registry.git
 git clone https://github.com/YOUR_USERNAME/registry-index.git
 cd registry
 
-deno task fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
+# Rust が必要です: https://rustup.rs
+cargo run --release -- fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
 # または
-deno task fetch yourname/your-mod -o ../registry-index/manifests
+cargo run --release -- fetch yourname/your-mod -o ../registry-index/manifests
 ```
 
 ### 方法C: 手動作成
@@ -60,8 +61,8 @@ deno task fetch yourname/your-mod -o ../registry-index/manifests
 ## ステップ3: マニフェスト検証
 
 ```bash
-deno task validate registry-index/manifests/your_mod_id.yaml
-deno task check-urls registry-index/manifests/your_mod_id.yaml
+cargo run --release -- validate registry-index/manifests/your_mod_id.yaml
+cargo run --release -- check-urls registry-index/manifests/your_mod_id.yaml
 ```
 
 ## ステップ4: Pull Request 作成
