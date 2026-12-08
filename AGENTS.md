@@ -29,16 +29,28 @@ if you're github copilot AND NOT claude code:
 
 ## Coding Standards
 
-- **PARSE, DON'T VALIDATE.** DO NOT EVER CREATE `validate*` FUNCTIONS. JUST USE VALIBOT SCHEMA
-- make sure code is sharable between CLI and site.
+- **PARSE, DON'T VALIDATE.** DO NOT EVER CREATE `validate*` FUNCTIONS. Parse unknown data into types: serde types in Rust, valibot schemas in TypeScript.
+- **NEVER, EVER CREATE POINTLESS WRAPPER FUNCTIONS**
+- keep the LOC low, do not let duplicate code creep in
+
+### Registry CLI (Rust, `cli/`)
+
+- Run `validate`, `generate`, `check-urls`, `autoupdate` and `fetch` with the `registry` binary: `cargo run --release -- <command>`. The `deno task` entries with the same names call it.
+- Parse manifests with the serde types in `cli/manifest.rs`: checked newtypes (`TryFrom<String>`) for constrained strings, `#[serde(default)]` instead of duplicated fields, `TryFrom` for cross-field rules.
+- Functions with 3 or more parameters take one options struct.
+- Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` on Rust changes.
+- The Rust manifest types mirror the valibot schema in `src/schema/manifest.ts`, which the site still uses. Change both together and run `deno task test:parity`: it checks the embedded `cli/mod_manifest.schema.json`, byte-identical `generate` output for every manifest, and `validate --write` YAML formatting against `@std/yaml`.
+- Mock GitHub and HTTP in tests with `mockito`, using response shapes from real responses.
+
+### Site (Deno + TypeScript)
+
 - use Deno+typescript.
 - for typescript, use dependencies and prefer `@std/{name}` modules.
-- create tests and run `deno test -A` and `deno fmt` and `deno lint --fix` on typescript changes.
+- create tests and run `deno task test` and `deno fmt` and `deno lint --fix` on typescript changes.
 - use https://github.com/lumeland/lume for static site generation.
 - use https://valibot.dev for schema generation and validation.
 - follow https://docs.deno.com/runtime/contributing/style_guide/, except use arrow functions for all functions, and prefer FP.
-- **ALWAYS USE VALIBOT FOR PARSING AND VALIDATING UNKNOWN DATA**
-- **NEVER, EVER CREATE POINTLESS WRAPPER FUNCTIONS**
+- **ALWAYS USE VALIBOT FOR PARSING AND VALIDATING UNKNOWN DATA** in TypeScript
 - Use `@lumeland/ds` design system for styling (CSS variables: `--color-*`, `--font-*`, etc.)
 - Use single shared schema definitions with `v.fallback()` for defaults - no duplicating field definitions
 - Use playwright MCP for style-related tasks
@@ -52,12 +64,12 @@ if you're github copilot AND NOT claude code:
 - Mobile nav uses reduced gap (0.5rem) for compact icon spacing
 - Disable sticky positioning on mobile for info/aside sections
 - **Never add statistics/summary sections (total counts, category breakdowns) to homepage** - keep homepage clean and simple
-- keep the LOC low, do not let duplicate code creep in
 - make site a11y friendly, e.g no hover menu
 - For user-facing mod timestamps, show upstream mod/source update dates, not manifest file metadata.
 
 ## Tech Stack
 
-- schema generation and validation: https://valibot.dev
+- registry CLI: Rust (clap, serde, serde-saphyr, ureq)
+- site schema generation and validation: https://valibot.dev
 - docs site generation: https://github.com/lumeland/lume
   - for reference, read https://github.com/lumeland/lume.land

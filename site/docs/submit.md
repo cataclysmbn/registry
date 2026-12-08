@@ -54,10 +54,11 @@ git clone https://github.com/cataclysmbn/registry.git
 git clone https://github.com/YOUR_USERNAME/registry-index.git
 cd registry
 
-deno task fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
+# Requires Rust: https://rustup.rs
+cargo run --release -- fetch https://github.com/yourname/your-mod -o ../registry-index/manifests
 
 # Or use the shorthand format
-deno task fetch yourname/your-mod -o ../registry-index/manifests
+cargo run --release -- fetch yourname/your-mod -o ../registry-index/manifests
 ```
 
 The CLI will:
@@ -80,13 +81,13 @@ The CLI will:
 **Example: Fetch all mods from a repository:**
 
 ```bash
-deno task fetch --all https://github.com/Chaosvolt/Cataclysm-BN-Modular-Mods
+cargo run --release -- fetch --all https://github.com/Chaosvolt/Cataclysm-BN-Modular-Mods
 ```
 
 **Example: Filter for a specific mod:**
 
 ```bash
-deno task fetch --filter "arcana" https://github.com/Chaosvolt/Cataclysm-BN-Modular-Mods
+cargo run --release -- fetch --filter "arcana" https://github.com/Chaosvolt/Cataclysm-BN-Modular-Mods
 ```
 
 ### Option C: Manual Creation
@@ -123,8 +124,8 @@ source:
 Run the validation tool to check your manifest:
 
 ```bash
-deno task validate registry-index/manifests/your_mod_id.yaml
-deno task check-urls registry-index/manifests/your_mod_id.yaml
+cargo run --release -- validate registry-index/manifests/your_mod_id.yaml
+cargo run --release -- check-urls registry-index/manifests/your_mod_id.yaml
 ```
 
 ## Step 4: Submit a Pull Request
