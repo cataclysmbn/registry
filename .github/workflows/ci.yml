@@ -20,9 +20,12 @@ jobs:
           # Fetch the full history. `generate` takes missing manifest timestamps from registry-index commits.
           fetch-depth: 0
 
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+
+      - run: pnpm install --frozen-lockfile
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -31,19 +34,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Compile i18n catalogs
-        run: deno task i18n:compile
+        run: pnpm i18n:compile
 
       - name: Verify i18n catalogs are up to date
         run: git diff --exit-code -- site/app/locales
 
       - name: Lint
-        run: deno lint
+        run: pnpm lint
 
       - name: Format check
-        run: deno fmt --check
-
-      # - name: Type check
-      #   run: deno check src/**/*.ts tests/**/*.ts
+        run: pnpm exec oxfmt --check
 
       - name: Rust format check
         run: cargo fmt --check
@@ -55,13 +55,17 @@ jobs:
         run: cargo test --locked
 
       - name: Run tests
-        run: deno task test
+        run: pnpm test
 
       - name: Validate manifests
-        run: deno task validate
+        run: pnpm validate
 
       - name: Check Rust CLI parity with the site schema
-        run: deno task test:parity
+        run: pnpm test:parity
+
+      - name: Build site
+        run: pnpm build
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
 
   check-urls:
     name: Check URLs
