@@ -22,14 +22,3 @@ export {
   type ModType,
   parseModInfo,
 } from "./src/schema/modinfo.ts"
-
-// Utility exports
-export {
-  type CheckOptions,
-  checkUrl,
-  checkUrls,
-  extractManifestUrls,
-  type UrlCheckResult,
-} from "./src/utils/url_checker.ts"
-
-export { checkManifest, type CheckResult } from "./src/utils/validator.ts"

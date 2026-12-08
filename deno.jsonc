@@ -1,7 +1,5 @@
 {
   "imports": {
-    "@cliffy/command": "jsr:@cliffy/command@1.0.0-rc.8",
-    "@david/dax": "jsr:@david/dax@^0.43.2",
     "@octokit/rest": "npm:@octokit/rest@^22.0.1",
     "@lingui/swc-plugin": "npm:@lingui/swc-plugin@6.0.0-next.1",
     "@lingui/cli": "npm:@lingui/cli@6.0.0-next.0",
@@ -59,7 +57,7 @@
   "tasks": {
     "cli": {
       "description": "Run the registry CLI",
-      "command": "deno run -RW --allow-net --allow-run=gh --allow-env src/cli/mod.ts"
+      "command": "cargo run --release --quiet --"
     },
     "lume": {
       "description": "Run Lume command",
@@ -89,24 +87,24 @@
     },
     "check-urls": {
       "description": "Check all manifest URLs",
-      "command": "deno run -R --allow-net src/scripts/check_urls.ts registry-index/manifests"
+      "command": "deno task cli check-urls registry-index/manifests"
     },
     "autoupdate": {
       "description": "Check for and apply manifest updates, then regenerate",
-      "command": "deno run -RW --allow-net --allow-env --allow-run=gh src/scripts/autoupdate.ts registry-index/manifests && deno task generate"
+      "command": "deno task cli autoupdate registry-index/manifests && deno task generate"
     },
     "generate": {
       "description": "Generate index files from registry-index/manifests",
       "dependencies": ["validate"],
-      "command": "deno run -RW --allow-run=git src/scripts/generate.ts registry-index/manifests registry-index/generated"
+      "command": "deno task cli generate registry-index/manifests registry-index/generated"
     },
     "test": {
-      "description": "Run tests",
-      "command": "deno test -RW --allow-net --allow-env --allow-run=git src/"
+      "description": "Run site and shared module tests",
+      "command": "deno test -RW --allow-net --allow-env src/ site/"
     },
-    "test:e2e": {
-      "description": "Run E2E tests (requires network)",
-      "command": "deno test -RW --allow-net --allow-env src/scripts/autoupdate_test.ts"
+    "test:parity": {
+      "description": "Check that the Rust CLI agrees with the valibot schema and @std/yaml output",
+      "command": "cargo build --release --quiet && REGISTRY_BIN=target/release/registry deno test -RW --allow-env --allow-run src/schema/parity_test.ts"
     },
     "check": {
       "description": "Run all checks (validate + test)",
@@ -114,7 +112,7 @@
     },
     "fetch": {
       "description": "Fetch mods from a GitHub repository",
-      "command": "deno run -RW --allow-net --allow-run=gh --allow-env src/cli/mod.ts fetch"
+      "command": "deno task cli fetch"
     }
   },
   "compilerOptions": {

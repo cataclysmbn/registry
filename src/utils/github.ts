@@ -66,38 +66,6 @@ export { colorCodesToHtml, stripColorCodes } from "./color.ts"
 export type { DiscoveredMod } from "./github_fetch.ts"
 
 /**
- * Convert mod ID to a valid manifest ID.
- * - Lowercase
- * - Only alphanumeric and underscores
- * - No leading/trailing/consecutive underscores
- *
- * @param modId - Original mod ID
- * @returns Sanitized manifest ID
- */
-export const toManifestId = (modId: string): string =>
-  modId
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .replace(/_+/g, "_")
-
-/**
- * Extract repository URL from source URL or homepage.
- *
- * @param url - A URL that may contain GitHub repo info
- * @returns Repository URL or null
- */
-export const extractRepoUrl = (url: string): string | null => {
-  if (!url.includes("github.com")) return null
-
-  const match = url.match(/github\.com\/([^/]+)\/([^/]+)/)
-  if (match) {
-    return `https://github.com/${match[1]}/${match[2].replace(/\.git$/, "")}`
-  }
-  return null
-}
-
-/**
  * Get the directory containing the modinfo.json file.
  * Used to determine the extract path for archives.
  *
@@ -120,24 +88,3 @@ export const getModDirectory = (modinfoPath: string): string => {
  */
 export const buildArchiveUrl = (owner: string, repo: string, branch: string): string =>
   `https://github.com/${owner}/${repo}/archive/refs/heads/${branch}.zip`
-
-/**
- * Build a GitHub URL for a specific path in the repository.
- *
- * @param owner - Repository owner
- * @param repo - Repository name
- * @param branch - Branch name
- * @param path - Path within repository (optional)
- * @returns GitHub URL to the path
- */
-export const buildGitHubPath = (
-  owner: string,
-  repo: string,
-  branch: string,
-  path?: string,
-): string => {
-  if (!path || path === ".") {
-    return `https://github.com/${owner}/${repo}`
-  }
-  return `https://github.com/${owner}/${repo}/tree/${branch}/${path}`
-}
